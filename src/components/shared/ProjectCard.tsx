@@ -54,7 +54,7 @@ export default function ProjectCard({
         </p>
 
         {project.priceLabel && (
-          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-greyon-gold-deep mt-3 bg-greyon-dark/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
+          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-greyon-gold-deep mt-3 bg-greyon-dark/60 backdrop-blur-md px-3 py-1 rounded-none border border-white/10 shadow-none">
             {project.priceLabel}
           </span>
         )}
@@ -62,7 +62,7 @@ export default function ProjectCard({
 
       {/* ── Bottom Editorial Action Anchor ── */}
       <div className="relative z-10 pb-10 sm:pb-14 md:pb-16 px-6 sm:px-8 flex flex-col items-center w-full">
-        <div className="inline-flex items-center gap-2.5 px-7 py-3 rounded-lg bg-white/10 group-hover:bg-greyon-primary text-white border border-white/25 group-hover:border-greyon-primary backdrop-blur-md text-xs font-medium tracking-[0.2em] uppercase transition-all duration-400 shadow-xl group-hover:shadow-2xl">
+        <div className="inline-flex items-center gap-2.5 px-7 py-3 rounded-none bg-white/10 group-hover:bg-greyon-primary text-white border border-white/25 group-hover:border-greyon-primary backdrop-blur-md text-xs font-medium tracking-[0.2em] uppercase transition-all duration-400 shadow-none group-hover:shadow-none">
           <span>Explore Plate</span>
           <ArrowUpRight size={15} className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
         </div>

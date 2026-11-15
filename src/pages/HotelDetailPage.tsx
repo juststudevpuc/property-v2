@@ -120,7 +120,7 @@ export default function HotelDetailPage() {
       {/* ── 2. Sticky Resort Sub-Nav Bar ─────────────────────────────── */}
       <nav
         aria-label="Sanctuary sections"
-        className="sticky top-20 z-30 bg-[#faf8f6]/95 backdrop-blur-sm border-b border-stone-200/80 transition-all shadow-[0_2px_8px_rgba(0,0,0,0.02)]"
+        className="sticky top-20 z-30 bg-[#faf8f6]/95 backdrop-blur-sm border-b border-stone-200/80 transition-all shadow-none"
       >
         <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 flex items-center justify-between py-3.5 gap-4">
           

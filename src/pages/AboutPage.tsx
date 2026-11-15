@@ -17,7 +17,7 @@ interface AboutTab {
 const ABOUT_TABS: AboutTab[] = [
   {
     id: 'about',
-    index: '01',
+    index: '1',
     label: 'About Us',
     subtitle: 'The Architectural Thesis',
     title: 'Crafting Habitats Where Architecture Meets The Human Soul',
@@ -29,7 +29,7 @@ const ABOUT_TABS: AboutTab[] = [
   },
   {
     id: 'vision',
-    index: '02',
+    index: '2',
     label: 'Vision',
     subtitle: 'Future Habitat',
     title: 'Pioneering Human-Centric Architectural Wellness',
@@ -41,7 +41,7 @@ const ABOUT_TABS: AboutTab[] = [
   },
   {
     id: 'mission',
-    index: '03',
+    index: '3',
     label: 'Mission',
     subtitle: 'Enduring Purpose',
     title: 'Transforming Cities Through Purpose and Emotion',
@@ -53,7 +53,7 @@ const ABOUT_TABS: AboutTab[] = [
   },
   {
     id: 'culture',
-    index: '04',
+    index: '4',
     label: 'Culture',
     subtitle: 'Studio Ethos',
     title: 'An Obsession with Craft, Detail, and Integrity',
@@ -157,7 +157,9 @@ export default function AboutPage() {
         <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-32 md:py-40">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             {/* Left Column: Refined Index Selector */}
-            <div className="lg:col-span-4 flex flex-col space-y-2 border-l border-white/20 pl-6">
+            <div className="relative lg:col-span-4 flex flex-col space-y-2 pl-6">
+              <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 bottom-0 w-px bg-white/20" />
+
               <span className="font-display text-[11px] tracking-[0.25em] uppercase text-greyon-gold mb-4">
                 Directory / Overview
               </span>
@@ -169,8 +171,15 @@ export default function AboutPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className="group flex items-baseline space-x-3 text-left py-2 focus:outline-none transition-all duration-300"
+                    className="group relative flex items-baseline space-x-3 text-left py-2 focus:outline-none transition-all duration-300 cursor-pointer"
                   >
+                    {isActive && (
+                      <motion.span
+                        layoutId="aboutHeroActiveLine"
+                        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                        className="pointer-events-none absolute -left-6 top-1 bottom-1 w-[2.5px] bg-greyon-gold"
+                      />
+                    )}
                     <span
                       className={`font-display text-xs tracking-wider transition-colors duration-300 ${
                         isActive ? 'text-greyon-gold font-medium' : 'text-white/40 group-hover:text-white/70'
@@ -233,25 +242,25 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          {/* Minimalist 4-Column Grid with Hairline Borders */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
+          {/* Minimalist 4-Column Grid with Focused Hover Elevation */}
+          <div className="group/grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
             {VALUES.map((val, idx) => {
               const Icon = val.icon
               return (
                 <article
                   key={idx}
-                  className="flex flex-col border-t border-greyon-stone/50 pt-8"
+                  className="group/card relative flex flex-col border-t border-greyon-stone/50 p-6 -mx-2 rounded-none transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/grid:opacity-45 hover:!opacity-100 hover:-translate-y-2 hover:bg-white/95 hover:border-greyon-gold"
                 >
                   <div className="flex items-center justify-between mb-8">
-                    <Icon className="w-5 h-5 stroke-[1.25] text-greyon-gold-deep" />
-                    <span className="font-display text-xs text-greyon-muted tracking-widest">
+                    <Icon className="w-5 h-5 stroke-[1.25] text-greyon-gold-deep transition-transform duration-500 group-hover/card:scale-110" />
+                    <span className="font-display text-xs text-greyon-muted tracking-widest transition-colors duration-300 group-hover/card:text-greyon-gold-deep">
                       0{idx + 1}
                     </span>
                   </div>
                   <h3 className="font-display text-lg font-medium text-greyon-ink mb-3">
                     {val.title}
                   </h3>
-                  <p className="font-body text-sm text-greyon-muted leading-relaxed font-light">
+                  <p className="font-body text-sm text-greyon-muted leading-relaxed font-light transition-colors duration-300 group-hover/card:text-greyon-ink/80">
                     {val.description}
                   </p>
                 </article>

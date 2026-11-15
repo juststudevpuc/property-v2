@@ -83,7 +83,7 @@ export default function HotelListPage() {
       </section>
 
       {/* ── 2. Minimalist Filter Bar & Live Count ──────────────────── */}
-      <section className="sticky top-0 z-30 bg-[#faf8f6]/95 backdrop-blur-md border-y border-stone-300/60 py-3.5 transition-all shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+      <section className="sticky top-0 z-30 bg-[#faf8f6]/95 backdrop-blur-md border-y border-stone-300/60 py-3.5 transition-all shadow-none">
         <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 flex flex-col sm:flex-row items-center justify-between gap-4">
           
           {/* Category Tabs */}

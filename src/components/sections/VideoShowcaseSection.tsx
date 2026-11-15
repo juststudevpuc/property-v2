@@ -46,7 +46,7 @@ export default function VideoShowcaseSection({
         </div>
 
         {/* Framed Architectural Video Player */}
-        <div className="relative w-full aspect-[16/9] lg:aspect-[21/9] rounded-2xl md:rounded-3xl overflow-hidden border border-greyon-stone/50 bg-greyon-dark shadow-xl">
+        <div className="relative w-full aspect-[16/9] lg:aspect-[21/9] rounded-none overflow-hidden border border-greyon-stone/50 bg-greyon-dark shadow-none">
           <video
             ref={videoRef}
             autoPlay
@@ -66,7 +66,7 @@ export default function VideoShowcaseSection({
           <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark/60 via-transparent to-transparent pointer-events-none" />
 
           {/* Clean Play Indicator Badge in corner */}
-          <div className="absolute bottom-5 left-5 sm:bottom-7 sm:left-7 z-10 flex items-center gap-3 backdrop-blur-md bg-greyon-dark/50 px-4 py-2 rounded-lg border border-white/15 text-white/90 text-xs tracking-widest uppercase">
+          <div className="absolute bottom-5 left-5 sm:bottom-7 sm:left-7 z-10 flex items-center gap-3 backdrop-blur-md bg-greyon-dark/50 px-4 py-2 rounded-none border border-white/15 text-white/90 text-xs tracking-widest uppercase shadow-none">
             <span className="w-2 h-2 rounded-full bg-greyon-gold animate-pulse" />
             <span>4K CINEMATIC ATMOSPHERE</span>
           </div>

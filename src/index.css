@@ -78,7 +78,7 @@
     --border:             35 23% 81%;
     --input:              35 23% 81%;
     --ring:               124 7% 41%;
-    --radius:             0.25rem;
+    --radius:             0rem;
   }
   * {
     @apply border-border outline-ring/50;
@@ -304,7 +304,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);

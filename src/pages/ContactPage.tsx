@@ -158,9 +158,9 @@ export default function ContactPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -15 }}
                   transition={{ duration: 0.3 }}
-                  className="py-12 px-8 rounded-2xl bg-white border border-greyon-stone flex flex-col items-start gap-4"
+                  className="py-12 px-8 rounded-none bg-white border border-greyon-stone flex flex-col items-start gap-4 shadow-none"
                 >
-                  <div className="w-12 h-12 rounded-full bg-greyon-sand text-greyon-success flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-none bg-greyon-sand text-greyon-success flex items-center justify-center border border-greyon-stone/40">
                     <CheckCircle2 size={26} />
                   </div>
                   <h3 className="text-2xl font-light text-greyon-ink">
@@ -179,7 +179,7 @@ export default function ContactPage() {
                   <button
                     type="button"
                     onClick={resetActiveTabSubmission}
-                    className="mt-4 inline-flex items-center gap-2 bg-greyon-primary text-white px-6 py-2.5 rounded-full text-xs font-medium uppercase tracking-wider hover:bg-greyon-primary-hover transition-colors cursor-pointer"
+                    className="mt-4 inline-flex items-center gap-2 bg-greyon-primary text-white px-6 py-2.5 rounded-none text-xs font-medium uppercase tracking-wider hover:bg-greyon-primary-hover transition-colors cursor-pointer shadow-none"
                   >
                     <RefreshCw size={14} />
                     <span>Submit Another Inquiry</span>
@@ -256,7 +256,7 @@ export default function ContactPage() {
                         <button
                           type="submit"
                           disabled={isSubmitting}
-                          className="bg-greyon-primary text-white px-8 py-3 rounded-full text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50"
+                          className="bg-greyon-primary text-white px-8 py-3 rounded-none text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50 shadow-none"
                         >
                           {isSubmitting ? 'Sending...' : 'Submit'}
                         </button>
@@ -360,7 +360,7 @@ export default function ContactPage() {
                           <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="bg-greyon-primary text-white px-8 py-3 rounded-full text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50"
+                            className="bg-greyon-primary text-white px-8 py-3 rounded-none text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50 shadow-none"
                           >
                             {isSubmitting ? 'Submitting...' : 'Submit'}
                           </button>
@@ -470,7 +470,7 @@ export default function ContactPage() {
                           <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="bg-greyon-primary text-white px-8 py-3 rounded-full text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50"
+                            className="bg-greyon-primary text-white px-8 py-3 rounded-none text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50 shadow-none"
                           >
                             {isSubmitting ? 'Submitting...' : 'Submit'}
                           </button>
@@ -543,7 +543,7 @@ export default function ContactPage() {
                             Resume / CV (Upload File or Document Link) *
                           </label>
 
-                          <div className="relative border border-dashed border-greyon-stone rounded-lg p-5 text-center hover:border-greyon-primary transition-colors bg-white/50">
+                          <div className="relative border border-dashed border-greyon-stone rounded-none p-5 text-center hover:border-greyon-primary transition-colors bg-white/50">
                             <input
                               type="file"
                               accept=".pdf,.doc,.docx"
@@ -588,7 +588,7 @@ export default function ContactPage() {
                           <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="bg-greyon-primary text-white px-8 py-3 rounded-full text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50"
+                            className="bg-greyon-primary text-white px-8 py-3 rounded-none text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50 shadow-none"
                           >
                             {isSubmitting ? 'Submitting Application...' : 'Submit'}
                           </button>
@@ -651,7 +651,7 @@ export default function ContactPage() {
               </div>
 
               {/* Map Placeholder */}
-              <div className="w-full aspect-video bg-greyon-sand mt-8 mb-12 rounded-xl border border-greyon-stone/60 shadow-sm overflow-hidden relative group">
+              <div className="w-full aspect-video bg-greyon-sand mt-8 mb-12 rounded-none border border-greyon-stone/60 shadow-none overflow-hidden relative group">
                 <img
                   src="https://cdn.prod.website-files.com/692e90b31f7640dcffe64cf6/69883028dc4a1440775dad60_decoration.webp"
                   alt="Chamnan Phenjati Business Center - The Creators HQ"
@@ -666,7 +666,7 @@ export default function ContactPage() {
                     Chamnan Phenjati Business Center, Rama 9
                   </p>
                 </div>
-                <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full text-[11px] font-medium text-greyon-ink flex items-center gap-1.5 shadow-sm">
+                <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-none text-[11px] font-medium text-greyon-ink flex items-center gap-1.5 shadow-none border border-stone-200/60">
                   <MapPin size={12} className="text-greyon-danger" />
                   <span>Bangkok 10310</span>
                 </div>
@@ -676,7 +676,7 @@ export default function ContactPage() {
             {/* Agent & Affiliate Cards */}
             <div className="space-y-4">
               {/* Creators Agent Card */}
-              <div className="bg-white p-6 rounded-lg border border-greyon-stone hover:border-greyon-gold/50 transition-all flex flex-col justify-between">
+              <div className="bg-white p-6 rounded-none border border-greyon-stone hover:border-greyon-gold/50 transition-all flex flex-col justify-between shadow-none">
                 <div>
                   <h3 className="text-base font-semibold text-greyon-ink mb-2">
                     Creators Agent
@@ -708,7 +708,7 @@ export default function ContactPage() {
               </div>
 
               {/* Creators Affiliate Card */}
-              <div className="bg-white p-6 rounded-lg border border-greyon-stone hover:border-greyon-gold/50 transition-all flex flex-col justify-between">
+              <div className="bg-white p-6 rounded-none border border-greyon-stone hover:border-greyon-gold/50 transition-all flex flex-col justify-between shadow-none">
                 <div>
                   <h3 className="text-base font-semibold text-greyon-ink mb-2">
                     Creators Affiliate

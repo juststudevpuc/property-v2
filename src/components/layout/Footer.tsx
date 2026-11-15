@@ -150,7 +150,7 @@ export default function Footer() {
               </p>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-white text-white text-xs sm:text-sm font-light tracking-wide bg-transparent hover:bg-white hover:text-greyon-dark transition-all duration-300 group"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-none border border-white text-white text-xs sm:text-sm font-light tracking-wide bg-transparent hover:bg-white hover:text-greyon-dark transition-all duration-300 group"
               >
                 <span>Submit an inquiry</span>
                 <span className="transition-transform duration-300 group-hover:translate-x-1">

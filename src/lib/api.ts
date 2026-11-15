@@ -24,7 +24,7 @@ interface RequestOptions extends RequestInit {
 }
 
 /* ─── Base Configuration ─────────────────────────────────── */
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
 const CMS_READ_TOKEN = import.meta.env.VITE_CMS_READ_TOKEN || ''
 
 /**
@@ -209,4 +209,59 @@ export async function submitContactInquiry(
   }
 
   return api.post<{ success: boolean; message?: string }>(webhookUrl, payload)
+}
+
+// login api
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  role?: string;
+}
+
+export interface AdminLoginResponse {
+  token: string;
+  user: AdminUser;
+  message?: string;
+}
+
+export function getAdminToken(): string | null {
+  return localStorage.getItem("admin_token");
+}
+
+export function getAdminUser(): AdminUser | null {
+  const raw = localStorage.getItem("admin_user");
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as AdminUser;
+  } catch {
+    return null;
+  }
+}
+
+export async function adminLogin(
+  email: string,
+  password: string
+): Promise<AdminLoginResponse> {
+  const response = await fetch(`${API_BASE_URL}/admin/login`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email, password }),
+  });
+
+  const json = await response.json();
+  if (!response.ok) throw new Error(json.message || "Login failed");
+
+  localStorage.setItem("admin_token", json.token);
+  localStorage.setItem("admin_user", JSON.stringify(json.user));
+
+  return json as AdminLoginResponse;
+}
+
+export function adminLogout(): void {
+  localStorage.removeItem("admin_token");
+  localStorage.removeItem("admin_user");
 }

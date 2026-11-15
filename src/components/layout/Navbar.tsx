@@ -27,78 +27,84 @@ interface NavGroup {
   items?: NavSubItem[]
 }
 
+// const DROPDOWN_GROUPS: NavGroup[] = [
+//   {
+//     label: 'Company',
+//     items: [
+//       {
+//         title: 'About Us',
+//         label: 'About Us',
+//         href: '/about',
+//         description: 'Our philosophy & leadership',
+//       },
+//       {
+//         title: 'Careers',
+//         label: 'Careers',
+//         href: '/careers',
+//         description: 'Architectural & hospitality opportunities',
+//       },
+//       {
+//         title: 'Guest Feedback',
+//         label: 'Guest Feedback',
+//         href: '/feedback',
+//         description: 'Post-stay feedback & guestbook archive',
+//       },
+//     ],
+//   },
+//   {
+//     label: 'Hotels & Stays',
+//     items: [
+//       {
+//         title: 'Hotels & Resorts',
+//         label: 'Hotels & Resorts',
+//         href: '/hotels',
+//         description: 'Coastal, urban & forest sanctuaries',
+//       },
+//       {
+//         title: 'Reserve a Sanctuary',
+//         label: 'Reserve a Sanctuary',
+//         href: '/booking',
+//         description: 'Private stays & bespoke arrangements',
+//       },
+//       {
+//         title: 'Experience',
+//         label: 'Experience',
+//         href: '/experience',
+//         description: 'Holistic wellness, dining & rituals',
+//       },
+//       {
+//         title: 'Offers',
+//         label: 'Offers',
+//         href: '/offers',
+//         description: 'Seasonal stays & private privileges',
+//       },
+//     ],
+//   },
+//   { label: 'Projects', href: '/projects' },
+//   { label: 'Services', href: '/services' },
+//   {
+//     label: 'News',
+//     items: [
+//       {
+//         title: 'News',
+//         label: 'News',
+//         href: '/news',
+//         description: 'News & Updates',
+//       },
+//       {
+//         title: 'Media',
+//         label: 'Media',
+//         href: '/media',
+//         description: 'Press Kits, Monographs & Archival Imagery',
+//       },
+//     ],
+//   },
+// ]
 const DROPDOWN_GROUPS: NavGroup[] = [
-  {
-    label: 'Company',
-    items: [
-      {
-        title: 'About Us',
-        label: 'About Us',
-        href: '/about',
-        description: 'Our philosophy & leadership',
-      },
-      {
-        title: 'Careers',
-        label: 'Careers',
-        href: '/careers',
-        description: 'Architectural & hospitality opportunities',
-      },
-      {
-        title: 'Guest Feedback',
-        label: 'Guest Feedback',
-        href: '/feedback',
-        description: 'Post-stay feedback & guestbook archive',
-      },
-    ],
-  },
-  {
-    label: 'Hotels & Stays',
-    items: [
-      {
-        title: 'Hotels & Resorts',
-        label: 'Hotels & Resorts',
-        href: '/hotels',
-        description: 'Coastal, urban & forest sanctuaries',
-      },
-      {
-        title: 'Reserve a Sanctuary',
-        label: 'Reserve a Sanctuary',
-        href: '/booking',
-        description: 'Private stays & bespoke arrangements',
-      },
-      {
-        title: 'Experience',
-        label: 'Experience',
-        href: '/experience',
-        description: 'Holistic wellness, dining & rituals',
-      },
-      {
-        title: 'Offers',
-        label: 'Offers',
-        href: '/offers',
-        description: 'Seasonal stays & private privileges',
-      },
-    ],
-  },
+  { label: 'About', href: '/about' },
   { label: 'Projects', href: '/projects' },
   { label: 'Services', href: '/services' },
-  {
-    label: 'News',
-    items: [
-      {
-        title: 'News',
-        label: 'News',
-        href: '/news',
-        description: 'News & Updates',
-      },
-      {
-        title: 'Media',
-        label: 'Media',
-        href: '/media',
-        description: 'Press Kits, Monographs & Archival Imagery',
-      },
-    ],
-  },
+  { label: 'News', href: '/news' },
 ]
 
 function isGroupActive(items?: NavSubItem[], currentPath: string = ''): boolean {
@@ -227,14 +233,14 @@ export default function Navbar() {
         className={`fixed top-0 w-full z-50 transition-all duration-300 ease-in-out flex justify-center ${isScrolled ? 'pt-4' : 'pt-0'
           } ${isVisible ? 'translate-y-0' : '-translate-y-full'}`}
       >
-        {/* ── Inner Nav Element (The Pill) ── */}
+        {/* ── Inner Nav Element ── */}
         <nav
           aria-label="Main navigation"
           className={`transition-all duration-500 ease-in-out flex items-center justify-between ${isScrolled
             ? isLight
-              ? 'w-[95%] max-w-7xl px-6 md:px-8 py-3 bg-white/85 md:bg-white/90 backdrop-blur-md rounded-full border border-greyon-stone shadow-xl'
-              : 'w-[95%] max-w-7xl px-6 md:px-8 py-3 bg-greyon-dark/60 md:bg-greyon-dark/80 backdrop-blur-md rounded-full border border-white/10 shadow-xl'
-            : 'w-full max-w-none px-6 md:px-12 py-6 bg-transparent rounded-none border-transparent'
+              ? 'w-[95%] max-w-7xl px-6 md:px-8 py-3 bg-white/85 md:bg-white/90 backdrop-blur-md rounded-[18px] border border-stone-200/80 shadow-none'
+              : 'w-[95%] max-w-7xl px-6 md:px-8 py-3 bg-greyon-dark/60 md:bg-greyon-dark/80 backdrop-blur-md rounded-[18px] border border-white/10 shadow-none'
+            : 'w-full max-w-none px-6 md:px-12 py-6 bg-transparent rounded-[18px] border-transparent'
             }`}
         >
           {/* Logo */}
@@ -409,7 +415,7 @@ export default function Navbar() {
             <Link
               to="/contact"
               className={cn(
-                'hidden md:inline-flex items-center gap-2 text-xs font-medium tracking-widest uppercase px-5 py-2.5 rounded-full transition-all duration-300 hover:shadow-md',
+                'hidden md:inline-flex items-center gap-2 text-xs font-medium tracking-widest uppercase px-5 py-2.5 rounded-none transition-all duration-300 shadow-none hover:shadow-none',
                 isLight
                   ? 'border border-greyon-primary text-greyon-primary hover:bg-greyon-primary hover:text-white'
                   : 'btn-secondary'
@@ -585,7 +591,7 @@ export default function Navbar() {
                 <Link
                   to="/contact"
                   onClick={() => setIsMenuOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-2 btn-secondary text-xs font-medium tracking-widest uppercase px-6 py-3 rounded-full"
+                  className="w-full inline-flex items-center justify-center gap-2 btn-secondary text-xs font-medium tracking-widest uppercase px-6 py-3 rounded-none shadow-none"
                 >
                   Contact Us
                   <ArrowRight size={14} />

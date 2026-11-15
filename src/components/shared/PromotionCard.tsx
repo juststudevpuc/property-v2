@@ -31,12 +31,12 @@ export default function PromotionCard({
       whileInView="visible"
       viewport={{ once: true, margin: '-80px' }}
       className={cn(
-        'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center p-6 sm:p-10 md:p-12 rounded-sm bg-white/60 border border-greyon-stone hover:border-greyon-gold/50 transition-all',
+        'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center p-6 sm:p-10 md:p-12 rounded-none bg-white/60 border border-greyon-stone hover:border-greyon-gold/50 transition-all shadow-none',
         reverse && 'lg:[&>*:first-child]:order-2 lg:[&>*:last-child]:order-1'
       )}
     >
       {/* ── Media Side ── */}
-      <div className="lg:col-span-6 relative overflow-hidden rounded-sm group h-[320px] sm:h-[400px] w-full">
+      <div className="lg:col-span-6 relative overflow-hidden rounded-none group h-[320px] sm:h-[400px] w-full shadow-none">
         <img
           src={promotion.image}
           alt={promotion.headline}
@@ -46,7 +46,7 @@ export default function PromotionCard({
         <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark/80 via-transparent to-transparent pointer-events-none" />
 
         {/* Index indicator */}
-        <span className="absolute bottom-4 left-4 font-mono text-xs text-white bg-greyon-dark/80 backdrop-blur-md px-3 py-1 rounded-sm border border-white/20">
+        <span className="absolute bottom-4 left-4 font-mono text-xs text-white bg-greyon-dark/80 backdrop-blur-md px-3 py-1 rounded-none border border-white/20">
           0{index + 1}
         </span>
       </div>
@@ -73,7 +73,7 @@ export default function PromotionCard({
         <div>
           <Link
             to={promotion.ctaUrl || promotion.buttonUrl || '/contact'}
-            className="inline-flex items-center gap-3 btn-primary px-8 py-3.5 rounded-sm text-xs font-medium tracking-[0.2em] uppercase transition-all"
+            className="inline-flex items-center gap-3 btn-primary px-8 py-3.5 rounded-none text-xs font-medium tracking-[0.2em] uppercase transition-all shadow-none"
           >
             <span>{promotion.ctaLabel || promotion.buttonText}</span>
             <ArrowRight size={14} />

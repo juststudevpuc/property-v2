@@ -11,6 +11,7 @@ import {
   FileText,
 } from 'lucide-react'
 import { PROJECTS } from '@/data/projects'
+import OdometerCounter from '@/components/ui/OdometerCounter'
 
 /* ─── House Type Interface ───────────────────────────────── */
 interface HouseTypeSpecs {
@@ -397,7 +398,7 @@ export default function ProjectDetailPage() {
                   Valuation From
                 </span>
                 <span className="font-display text-3xl sm:text-4xl md:text-5xl font-light text-white tracking-tight">
-                  {startingPrice}
+                  <OdometerCounter value={startingPrice} />
                 </span>
               </div>
 
@@ -441,7 +442,7 @@ export default function ProjectDetailPage() {
               {keyStats.map((stat, index) => (
                 <div key={index} className="flex flex-col">
                   <span className="font-display text-4xl sm:text-5xl lg:text-6xl font-light text-greyon-ink tracking-tight leading-none mb-2">
-                    {stat.value}
+                    <OdometerCounter value={stat.value} />
                   </span>
                   <span className="font-display text-xs uppercase tracking-[0.25em] text-greyon-muted">
                     {stat.label}

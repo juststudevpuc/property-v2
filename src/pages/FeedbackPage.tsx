@@ -352,7 +352,7 @@ export default function FeedbackPage() {
                     className="space-y-8"
                   >
                     <div className="text-center space-y-3 pb-8 border-b border-stone-300/60">
-                      <div className="w-12 h-12 mx-auto rounded-full bg-[#c4a35a]/20 flex items-center justify-center text-[#c4a35a]">
+                      <div className="w-12 h-12 mx-auto rounded-none border border-[#c4a35a]/30 bg-[#c4a35a]/10 flex items-center justify-center text-[#c4a35a]">
                         <Check className="w-6 h-6" />
                       </div>
                       <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#c4a35a] font-medium block">

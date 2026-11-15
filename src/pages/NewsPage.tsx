@@ -77,7 +77,7 @@ export default function NewsPage() {
                 {/* Primary Button: Read Full Story */}
                 <Link
                   to={`/news/${featuredArticle.slug || featuredArticle.id}`}
-                  className="rounded-full bg-greyon-dark px-6 py-2.5 text-xs uppercase font-medium text-white hover:bg-greyon-primary transition-colors tracking-wider shadow-sm"
+                  className="rounded-none bg-greyon-dark px-6 py-2.5 text-xs uppercase font-medium text-white hover:bg-greyon-primary transition-colors tracking-wider shadow-none"
                 >
                   READ FULL STORY
                 </Link>
@@ -86,7 +86,7 @@ export default function NewsPage() {
                 <button
                   type="button"
                   onClick={() => handleExploreCategory(featuredArticle.category)}
-                  className="rounded-full border border-greyon-stone px-6 py-2.5 text-xs uppercase font-medium text-greyon-ink hover:bg-greyon-sand transition-colors tracking-wider cursor-pointer"
+                  className="rounded-none border border-greyon-stone px-6 py-2.5 text-xs uppercase font-medium text-greyon-ink hover:bg-greyon-sand transition-colors tracking-wider cursor-pointer shadow-none"
                 >
                   EXPLORE {featuredArticle.category?.toUpperCase() || 'CATEGORY'}
                 </button>
@@ -97,7 +97,7 @@ export default function NewsPage() {
             <div className="lg:col-span-5">
               <Link
                 to={`/news/${featuredArticle.slug || featuredArticle.id}`}
-                className="group relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-2xl shadow-sm block bg-greyon-sand focus:outline-none"
+                className="group relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-none shadow-none block bg-greyon-sand focus:outline-none border border-greyon-stone/40"
               >
                 <img
                   src={featuredArticle.coverImage}
@@ -109,7 +109,7 @@ export default function NewsPage() {
 
                 {/* Bottom-left Category Badge */}
                 {featuredArticle.category && (
-                  <span className="absolute bottom-4 left-4 bg-white/95 text-greyon-ink text-[10px] tracking-wider uppercase font-semibold px-3 py-1 rounded-full shadow-sm">
+                  <span className="absolute bottom-4 left-4 bg-white/95 text-greyon-ink text-[10px] tracking-wider uppercase font-semibold px-3 py-1 rounded-none shadow-none border border-stone-200/60">
                     {featuredArticle.category}
                   </span>
                 )}
@@ -142,9 +142,9 @@ export default function NewsPage() {
                   key={category}
                   type="button"
                   onClick={() => setActiveCategory(category)}
-                  className={`rounded-full px-5 py-1.5 text-xs font-medium uppercase tracking-wider border transition-colors duration-200 cursor-pointer focus:outline-none ${
+                  className={`rounded-none px-5 py-1.5 text-xs font-medium uppercase tracking-wider border transition-colors duration-200 cursor-pointer focus:outline-none shadow-none ${
                     isActive
-                      ? 'bg-greyon-dark text-white border-greyon-dark shadow-sm'
+                      ? 'bg-greyon-dark text-white border-greyon-dark shadow-none'
                       : 'bg-transparent border-greyon-stone text-greyon-ink hover:bg-greyon-sand hover:border-greyon-muted'
                   }`}
                 >
@@ -172,7 +172,7 @@ export default function NewsPage() {
                     className="flex flex-col h-full focus:outline-none"
                   >
                     {/* Clean Photographic Canvas */}
-                    <div className="relative aspect-[16/11] w-full overflow-hidden bg-greyon-sand rounded-xl">
+                    <div className="relative aspect-[16/11] w-full overflow-hidden bg-greyon-sand rounded-none border border-greyon-stone/30 shadow-none">
                       <img
                         src={article.coverImage}
                         alt={article.title}

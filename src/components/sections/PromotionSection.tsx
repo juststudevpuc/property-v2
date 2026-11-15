@@ -24,7 +24,7 @@ export default function PromotionSection() {
         </div>
 
         {/* ── Architectural Catalog Showcase Card ── */}
-        <div className="bg-white rounded-3xl border border-greyon-stone/40 overflow-hidden shadow-sm grid grid-cols-1 md:grid-cols-12">
+        <div className="bg-white rounded-none border border-greyon-stone/40 overflow-hidden shadow-none grid grid-cols-1 md:grid-cols-12">
           {/* Left Panel: Content & Refined Typography */}
           <div className="w-full md:col-span-6 lg:col-span-6 p-8 sm:p-12 md:p-14 lg:p-16 flex flex-col justify-between">
             <AnimatePresence mode="wait">
@@ -56,7 +56,7 @@ export default function PromotionSection() {
                 <div className="pt-2">
                   <Link
                     to={currentSlide.buttonUrl || '/contact'}
-                    className="inline-flex items-center gap-3 px-8 py-3.5 sm:py-4 rounded-lg bg-greyon-primary hover:bg-greyon-primary-hover text-white text-xs sm:text-sm font-medium tracking-wider uppercase transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 w-fit"
+                    className="inline-flex items-center gap-3 px-8 py-3.5 sm:py-4 rounded-none bg-greyon-primary hover:bg-greyon-primary-hover text-white text-xs sm:text-sm font-medium tracking-wider uppercase transition-all duration-300 shadow-none hover:shadow-none active:scale-95 w-fit"
                   >
                     <span>{currentSlide.buttonText}</span>
                     <ArrowRight size={15} />
@@ -85,7 +85,7 @@ export default function PromotionSection() {
                     aria-label={`Go to slide ${idx + 1}: ${slide.projectTitle}`}
                     onClick={() => setActiveSlide(idx)}
                     className={cn(
-                      'h-2 rounded-full transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-greyon-primary',
+                      'h-1.5 rounded-none transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-greyon-primary',
                       isActive
                         ? 'w-8 bg-greyon-primary'
                         : 'w-2 bg-greyon-stone/80 hover:bg-greyon-ink/40'

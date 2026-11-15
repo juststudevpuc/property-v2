@@ -95,14 +95,14 @@ export default function HeroSection() {
             harmonizing pure architectural geometry, noble stone, and genuine hospitality.
           </motion.p>
 
-          {/* Minimal CTAs with rounded-lg luxury buttons */}
+          {/* Minimal CTAs with monolithic sharp buttons */}
           <motion.div
             variants={lineVariant}
             className="flex flex-wrap items-center gap-4 sm:gap-6"
           >
             <Link
               to="/projects"
-              className="inline-flex items-center gap-3 px-8 py-3.5 sm:py-4 rounded-lg bg-greyon-primary hover:bg-greyon-primary-hover text-white transition-all duration-300 text-xs sm:text-sm uppercase tracking-wider font-medium shadow-lg hover:shadow-xl active:scale-95"
+              className="inline-flex items-center gap-3 px-8 py-3.5 sm:py-4 rounded-none bg-greyon-primary hover:bg-greyon-primary-hover text-white transition-all duration-300 text-xs sm:text-sm uppercase tracking-wider font-medium shadow-none hover:shadow-none active:scale-95"
             >
               <span>Explore Residences</span>
               <ArrowRight size={15} />
@@ -110,7 +110,7 @@ export default function HeroSection() {
 
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 px-8 py-3.5 sm:py-4 rounded-lg border border-white/30 text-white hover:bg-white/10 hover:border-white transition-all duration-300 text-xs sm:text-sm uppercase tracking-wider font-medium backdrop-blur-sm"
+              className="inline-flex items-center gap-2 px-8 py-3.5 sm:py-4 rounded-none border border-white/30 text-white hover:bg-white/10 hover:border-white transition-all duration-300 text-xs sm:text-sm uppercase tracking-wider font-medium backdrop-blur-sm shadow-none"
             >
               <span>Inquire</span>
             </Link>

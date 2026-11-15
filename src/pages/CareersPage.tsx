@@ -552,7 +552,7 @@ export default function CareersPage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 16 }}
               transition={{ duration: 0.4, ease: EASE }}
-              className="relative w-full max-w-3xl max-h-[90vh] bg-[#faf8f6] text-greyon-ink border border-stone-300/80 rounded-none overflow-y-auto shadow-2xl z-10"
+              className="relative w-full max-w-3xl max-h-[90vh] bg-[#faf8f6] text-greyon-ink border border-stone-300/80 rounded-none overflow-y-auto shadow-none z-10"
             >
               {/* Top Bar with Close Button */}
               <div className="sticky top-0 bg-[#faf8f6]/95 backdrop-blur-md border-b border-stone-200/80 px-6 sm:px-8 py-5 flex items-center justify-between z-20">
@@ -656,7 +656,7 @@ export default function CareersPage() {
                       animate={{ opacity: 1, y: 0 }}
                       className="p-8 bg-[#f5f2ed] border border-stone-300/80 text-center space-y-4"
                     >
-                      <div className="w-12 h-12 mx-auto rounded-full bg-[#c4a35a]/20 flex items-center justify-center text-[#c4a35a]">
+                      <div className="w-12 h-12 mx-auto rounded-none border border-[#c4a35a]/30 bg-[#c4a35a]/10 flex items-center justify-center text-[#c4a35a]">
                         <Check className="w-6 h-6" />
                       </div>
                       <span className="text-[11px] font-mono tracking-widest text-stone-500 block uppercase">

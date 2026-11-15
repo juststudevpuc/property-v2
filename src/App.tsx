@@ -17,6 +17,7 @@ import TermsPage from '@/pages/TermsPage'
 import BookingPage from '@/pages/BookingPage'
 import CareersPage from '@/pages/CareersPage'
 import FeedbackPage from '@/pages/FeedbackPage'
+import AdminLoginPage from '@/pages/admin/AdminLoginPage'
 
 /* ─── Data Router configuration ──────────────────────────── */
 const router = createBrowserRouter([
@@ -91,6 +92,10 @@ const router = createBrowserRouter([
       {
         path: 'feedback',
         element: <FeedbackPage />,
+      },
+      {
+        path: 'admin/login',
+        element: <AdminLoginPage />,
       },
       {
         path: 'terms',

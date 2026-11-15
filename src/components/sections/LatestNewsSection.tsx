@@ -58,10 +58,10 @@ export default function LatestNewsSection() {
             >
               <Link
                 to={`/news/${article.slug}`}
-                className="group flex flex-col justify-between h-full bg-white rounded-2xl overflow-hidden border border-greyon-stone/40 shadow-sm hover:shadow-md transition-all duration-300"
+                className="group flex flex-col justify-between h-full bg-white rounded-none overflow-hidden border border-greyon-stone/40 shadow-none hover:shadow-none transition-all duration-300"
               >
                 {/* Image Atop with Clear Aspect Ratio */}
-                <div className="aspect-[16/10] overflow-hidden relative bg-greyon-sand">
+                <div className="aspect-[16/10] overflow-hidden relative bg-greyon-sand rounded-none">
                   <img
                     src={article.coverImage}
                     alt={article.title}
@@ -69,7 +69,7 @@ export default function LatestNewsSection() {
                     loading="lazy"
                   />
                   {(article.category || article.tag) && (
-                    <span className="absolute top-3 left-3 z-10 text-[10px] font-medium tracking-[0.2em] uppercase text-greyon-ink bg-white/90 backdrop-blur-md px-3 py-1 rounded-md border border-greyon-stone/30">
+                    <span className="absolute top-3 left-3 z-10 text-[10px] font-medium tracking-[0.2em] uppercase text-greyon-ink bg-white/90 backdrop-blur-md px-3 py-1 rounded-none border border-greyon-stone/30 shadow-none">
                       {article.category || article.tag}
                     </span>
                   )}
