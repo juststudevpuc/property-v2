@@ -1,267 +1,262 @@
-import type { Project, NewsItem, Promotion } from '@/types'
-import { PROJECTS } from '@/data/projects'
-import { NEWS_ITEMS } from '@/data/news'
-import { PROMOTIONS } from '@/data/promotions'
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1'
 
-/* ─── Custom API Error ──────────────────────────────────── */
-export class ApiError extends Error {
-  status: number
-  statusText: string
-  data?: unknown
+const TOKEN_KEY = 'greyon_admin_token'
+const USER_KEY = 'greyon_admin_user'
 
-  constructor(message: string, status: number, statusText: string, data?: unknown) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-    this.statusText = statusText
-    this.data = data
-  }
-}
-
-/* ─── Client Options ─────────────────────────────────────── */
-interface RequestOptions extends RequestInit {
-  params?: Record<string, string | number | boolean | undefined>
-}
-
-/* ─── Base Configuration ─────────────────────────────────── */
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
-const CMS_READ_TOKEN = import.meta.env.VITE_CMS_READ_TOKEN || ''
-
-/**
- * Core generic fetch wrapper using native fetch()
- */
-async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const { params, headers, ...restOptions } = options
-
-  // Build query string if params are provided
-  let url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`
-  if (params) {
-    const searchParams = new URLSearchParams()
-    Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined) {
-        searchParams.append(key, String(value))
-      }
-    })
-    const queryString = searchParams.toString()
-    if (queryString) {
-      url += `${url.includes('?') ? '&' : '?'}${queryString}`
-    }
-  }
-
-  const defaultHeaders: HeadersInit = {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-    ...(CMS_READ_TOKEN ? { Authorization: `Bearer ${CMS_READ_TOKEN}` } : {}),
-    ...headers,
-  }
-
-  const response = await fetch(url, {
-    headers: defaultHeaders,
-    ...restOptions,
-  })
-
-  if (!response.ok) {
-    let errorData: unknown
-    try {
-      errorData = await response.json()
-    } catch {
-      errorData = await response.text()
-    }
-    throw new ApiError(
-      `API request failed: ${response.status} ${response.statusText}`,
-      response.status,
-      response.statusText,
-      errorData
-    )
-  }
-
-  // If response is 204 No Content
-  if (response.status === 204) {
-    return {} as T
-  }
-
-  return response.json() as Promise<T>
-}
-
-/* ─── Convenience HTTP Methods ──────────────────────────── */
-export const api = {
-  get: <T>(endpoint: string, options?: RequestOptions) =>
-    request<T>(endpoint, { method: 'GET', ...options }),
-
-  post: <T>(endpoint: string, data?: unknown, options?: RequestOptions) =>
-    request<T>(endpoint, {
-      method: 'POST',
-      body: data ? JSON.stringify(data) : undefined,
-      ...options,
-    }),
-
-  put: <T>(endpoint: string, data?: unknown, options?: RequestOptions) =>
-    request<T>(endpoint, {
-      method: 'PUT',
-      body: data ? JSON.stringify(data) : undefined,
-      ...options,
-    }),
-
-  delete: <T>(endpoint: string, options?: RequestOptions) =>
-    request<T>(endpoint, { method: 'DELETE', ...options }),
-}
-
-/* ─── Domain-Specific API Services (with Mock Fallbacks) ── */
-
-export interface ContactInquiryPayload {
+export interface AdminUser {
+  id: number
   name: string
   email: string
-  phone: string
-  project?: string
-  date?: string
-  message?: string
+  role: string | null
 }
 
-/**
- * Fetch all projects from backend or fallback to local dataset
- */
-export async function getProjects(): Promise<Project[]> {
-  if (!API_BASE_URL) return PROJECTS
-  try {
-    return await api.get<Project[]>('/projects')
-  } catch (err) {
-    console.warn('[API] Could not fetch remote projects, using mock data:', err)
-    return PROJECTS
-  }
+export interface AdminNewsArticle {
+  id: number
+  title: string
+  slug: string
+  category: string
+  excerpt: string | null
+  content: string | null
+  image_url: string | null
+  date_string: string | null
+  is_published: boolean
+  created_at?: string
+  updated_at?: string
 }
 
-/**
- * Fetch a single project by slug from backend or fallback to local dataset
- */
-export async function getProjectBySlug(slug: string): Promise<Project | undefined> {
-  if (!API_BASE_URL) {
-    return PROJECTS.find((p) => p.slug === slug)
-  }
-  try {
-    return await api.get<Project>(`/projects/${slug}`)
-  } catch (err) {
-    console.warn(`[API] Could not fetch remote project "${slug}", using mock data:`, err)
-    return PROJECTS.find((p) => p.slug === slug)
-  }
+export interface NewsArticlePayload {
+  title: string
+  category: string
+  excerpt: string | null
+  content: string | null
+  image_url: string | null
+  date_string: string | null
+  is_published: boolean
 }
 
-/**
- * Fetch news articles with optional category filter
- */
-export async function getNews(category?: string): Promise<NewsItem[]> {
-  if (!API_BASE_URL) {
-    if (!category || category === 'All') return NEWS_ITEMS
-    return NEWS_ITEMS.filter((n) => n.category === category)
-  }
-  try {
-    return await api.get<NewsItem[]>('/news', {
-      params: category && category !== 'All' ? { category } : undefined,
-    })
-  } catch (err) {
-    console.warn('[API] Could not fetch remote news, using mock data:', err)
-    if (!category || category === 'All') return NEWS_ITEMS
-    return NEWS_ITEMS.filter((n) => n.category === category)
-  }
+export interface MediaAsset {
+  id: number
+  cloudinary_public_id: string
+  secure_url: string
+  resource_type: string
+  format: string | null
+  width: number | null
+  height: number | null
+  bytes: number | null
+  alt_text: string | null
 }
 
-/**
- * Fetch a single news article by slug
- */
-export async function getNewsBySlug(slug: string): Promise<NewsItem | undefined> {
-  if (!API_BASE_URL) {
-    return NEWS_ITEMS.find((n) => n.slug === slug)
-  }
-  try {
-    return await api.get<NewsItem>(`/news/${slug}`)
-  } catch (err) {
-    console.warn(`[API] Could not fetch remote article "${slug}", using mock data:`, err)
-    return NEWS_ITEMS.find((n) => n.slug === slug)
-  }
-}
-
-/**
- * Fetch promotions
- */
-export async function getPromotions(): Promise<Promotion[]> {
-  if (!API_BASE_URL) return PROMOTIONS
-  try {
-    return await api.get<Promotion[]>('/promotions')
-  } catch (err) {
-    console.warn('[API] Could not fetch remote promotions, using mock data:', err)
-    return PROMOTIONS
-  }
-}
-
-/**
- * Submit contact inquiry / private preview request
- */
-export async function submitContactInquiry(
-  payload: ContactInquiryPayload
-): Promise<{ success: boolean; message?: string }> {
-  const webhookUrl =
-    import.meta.env.VITE_CONTACT_WEBHOOK_URL ||
-    (API_BASE_URL ? `${API_BASE_URL}/inquiries` : '')
-
-  if (!webhookUrl) {
-    // Simulated instant success when no backend is wired yet
-    console.info('[API] In-memory inquiry submitted:', payload)
-    return { success: true, message: 'Inquiry received successfully' }
-  }
-
-  return api.post<{ success: boolean; message?: string }>(webhookUrl, payload)
-}
-
-// login api
-export interface AdminUser {
-  id: number;
-  name: string;
-  email: string;
-  role?: string;
-}
-
-export interface AdminLoginResponse {
-  token: string;
-  user: AdminUser;
-  message?: string;
-}
+/* ─── Auth Storage Helpers ───────────────────────────────── */
 
 export function getAdminToken(): string | null {
-  return localStorage.getItem("admin_token");
+  return localStorage.getItem(TOKEN_KEY)
 }
 
 export function getAdminUser(): AdminUser | null {
-  const raw = localStorage.getItem("admin_user");
-  if (!raw) return null;
+  const raw = localStorage.getItem(USER_KEY)
+  if (!raw) return null
   try {
-    return JSON.parse(raw) as AdminUser;
+    return JSON.parse(raw) as AdminUser
   } catch {
-    return null;
+    return null
   }
 }
 
-export async function adminLogin(
-  email: string,
-  password: string
-): Promise<AdminLoginResponse> {
-  const response = await fetch(`${API_BASE_URL}/admin/login`, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ email, password }),
-  });
-
-  const json = await response.json();
-  if (!response.ok) throw new Error(json.message || "Login failed");
-
-  localStorage.setItem("admin_token", json.token);
-  localStorage.setItem("admin_user", JSON.stringify(json.user));
-
-  return json as AdminLoginResponse;
+export function setAdminAuth(token: string, user: AdminUser): void {
+  localStorage.setItem(TOKEN_KEY, token)
+  localStorage.setItem(USER_KEY, JSON.stringify(user))
 }
 
 export function adminLogout(): void {
-  localStorage.removeItem("admin_token");
-  localStorage.removeItem("admin_user");
+  localStorage.removeItem(TOKEN_KEY)
+  localStorage.removeItem(USER_KEY)
+}
+
+/* ─── Core Authenticated Request Wrapper ─────────────────── */
+
+export class ApiError extends Error {
+  status: number
+  errors?: Record<string, string[]>
+
+  constructor(message: string, status: number, errors?: Record<string, string[]>) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.errors = errors
+  }
+}
+
+export async function adminFetch<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const token = getAdminToken()
+  const isFormData = options.body instanceof FormData
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
+    ...(options.headers as Record<string, string> | undefined),
+  }
+
+  const normalizedPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`
+  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
+    ...options,
+    headers,
+  })
+
+  if (response.status === 401) {
+    adminLogout()
+    if (!window.location.pathname.startsWith('/admin/login')) {
+      window.location.href = '/admin/login'
+    }
+    throw new ApiError('Session expired. Please sign in again.', 401)
+  }
+
+  const json = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new ApiError(
+      json.message || `Request failed with status ${response.status}`,
+      response.status,
+      json.errors
+    )
+  }
+
+  return json as T
+}
+
+/* ─── Auth Endpoints ─────────────────────────────────────── */
+
+export async function adminLogin(email: string, password: string) {
+  const res = await adminFetch<{
+    message: string
+    token: string
+    user: AdminUser
+  }>('/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  })
+  setAdminAuth(res.token, res.user)
+  return res
+}
+
+export async function adminLogoutApi() {
+  try {
+    await adminFetch<{ message: string }>('/admin/logout', { method: 'POST' })
+  } finally {
+    adminLogout()
+  }
+}
+
+/* ─── Cloudinary Media Upload Helper ─────────────────────── */
+
+export async function uploadAdminMedia(
+  file: File,
+  subfolder = 'news',
+  altText?: string
+): Promise<MediaAsset> {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('subfolder', subfolder)
+  if (altText?.trim()) {
+    formData.append('alt_text', altText.trim())
+  }
+
+  const res = await adminFetch<{ message: string; data: MediaAsset }>(
+    '/admin/media/upload',
+    {
+      method: 'POST',
+      body: formData,
+    }
+  )
+  return res.data
+}
+
+/* ─── Admin News CRUD Endpoints (/api/v1/admin/news) ─────── */
+
+function sanitizeNewsPayload(payload: NewsArticlePayload): NewsArticlePayload {
+  return {
+    title: payload.title.trim(),
+    category: payload.category.trim(),
+    excerpt: payload.excerpt?.trim() ? payload.excerpt.trim() : null,
+    content: payload.content?.trim() ? payload.content.trim() : null,
+    image_url: payload.image_url?.trim() ? payload.image_url.trim() : null,
+    date_string: payload.date_string?.trim() ? payload.date_string.trim() : null,
+    is_published: Boolean(payload.is_published),
+  }
+}
+
+export async function fetchAdminNews(): Promise<AdminNewsArticle[]> {
+  const res = await adminFetch<{ data: AdminNewsArticle[] }>('/admin/news')
+  return res.data ?? []
+}
+
+export async function fetchAdminNewsItem(id: number): Promise<AdminNewsArticle> {
+  const res = await adminFetch<{ data: AdminNewsArticle }>(`/admin/news/${id}`)
+  return res.data
+}
+
+export async function createAdminNews(
+  payload: NewsArticlePayload
+): Promise<AdminNewsArticle> {
+  const res = await adminFetch<{ message: string; data: AdminNewsArticle }>(
+    '/admin/news',
+    {
+      method: 'POST',
+      body: JSON.stringify(sanitizeNewsPayload(payload)),
+    }
+  )
+  return res.data
+}
+
+export async function updateAdminNews(
+  id: number,
+  payload: Partial<NewsArticlePayload>
+): Promise<AdminNewsArticle> {
+  const clean: Record<string, unknown> = { ...payload }
+  if ('title' in clean && typeof clean.title === 'string') {
+    clean.title = clean.title.trim()
+  }
+  if ('image_url' in clean) {
+    clean.image_url =
+      typeof clean.image_url === 'string' && clean.image_url.trim()
+        ? clean.image_url.trim()
+        : null
+  }
+  if ('excerpt' in clean) {
+    clean.excerpt =
+      typeof clean.excerpt === 'string' && clean.excerpt.trim()
+        ? clean.excerpt.trim()
+        : null
+  }
+  if ('content' in clean) {
+    clean.content =
+      typeof clean.content === 'string' && clean.content.trim()
+        ? clean.content.trim()
+        : null
+  }
+  if ('date_string' in clean) {
+    clean.date_string =
+      typeof clean.date_string === 'string' && clean.date_string.trim()
+        ? clean.date_string.trim()
+        : null
+  }
+
+  const res = await adminFetch<{ message: string; data: AdminNewsArticle }>(
+    `/admin/news/${id}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(clean),
+    }
+  )
+  return res.data
+}
+
+export async function deleteAdminNews(id: number): Promise<void> {
+  await adminFetch<{ message: string }>(`/admin/news/${id}`, {
+    method: 'DELETE',
+  })
 }
