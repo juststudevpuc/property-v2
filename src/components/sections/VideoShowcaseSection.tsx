@@ -28,7 +28,7 @@ export default function VideoShowcaseSection({
 
   return (
     <section
-      className={cn('relative w-full bg-greyon-cream py-16 sm:py-20 md:py-24 ', className)}
+      className={cn('relative w-full bg-greyon-cream py-16 sm:py-20 md:py-18 ', className)}
       aria-label={ariaLabel}
     >
       <div className="container-site">

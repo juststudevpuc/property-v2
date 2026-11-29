@@ -4,182 +4,379 @@ import {
   MapPin,
   Phone,
   Mail,
-  Train,
+  ArrowRight,
+  ArrowLeft,
   ArrowUpRight,
   CheckCircle2,
+  Check,
+  Copy,
   UploadCloud,
   RefreshCw,
   Building2,
+  MessageSquare,
+  Globe,
+  HelpCircle,
+  ChevronDown,
 } from 'lucide-react'
 
 const TABS = ['GENERAL', 'LAND PROPOSAL', 'PRODUCT PROPOSAL', 'CAREERS'] as const
 type TabType = (typeof TABS)[number]
 
+const TAB_LABELS: Record<TabType, string> = {
+  GENERAL: 'General',
+  'LAND PROPOSAL': 'Land Proposal',
+  'PRODUCT PROPOSAL': 'Product',
+  CAREERS: 'Careers',
+}
+
+const PREVIEW_CONVERSATIONS: Record<
+  TabType,
+  { sender: string; time: string; inbound: string; reply: string; replyTime: string }
+> = {
+  GENERAL: {
+    sender: 'Private Client · Phnom Penh',
+    time: '10:42',
+    inbound:
+      'Hi! We are interested in scheduling a private gallery viewing for your upcoming riverfront residences.',
+    reply:
+      'Thank you for reaching out. I have reserved a private viewing slot and emailed you the full residence brochure.',
+    replyTime: '10:45',
+  },
+  'LAND PROPOSAL': {
+    sender: 'Development Partner',
+    time: '11:15',
+    inbound:
+      'We have a prime 4,200 sq.m. Hard Title parcel in Chroy Changvar suitable for residential development.',
+    reply:
+      'Received with thanks. Our land acquisition team is reviewing the cadastral details and will follow up within 48 hours.',
+    replyTime: '11:20',
+  },
+  'PRODUCT PROPOSAL': {
+    sender: 'Architectural Supplier',
+    time: '14:08',
+    inbound:
+      'We supply acoustic glazing and architectural stone masonry and would like to submit our product portfolio.',
+    reply:
+      'Appreciated! Our procurement specialists have logged your catalog and will contact you for upcoming project tenders.',
+    replyTime: '14:14',
+  },
+  CAREERS: {
+    sender: 'Senior Architect Candidate',
+    time: '09:30',
+    inbound:
+      'Hello team, I submitted my portfolio for the Architectural Project Lead position in Phnom Penh.',
+    reply:
+      'Thanks for applying! Our Talent Desk has received your dossier and will share interview availability shortly.',
+    replyTime: '09:38',
+  },
+}
+
+const QUICK_FAQS = [
+  {
+    q: 'How do I schedule a private showroom or site viewing?',
+    a: 'Select "General" in the form above with your preferred date and residence of interest. Our Phnom Penh advisory team will confirm a private appointment within one business day.',
+  },
+  {
+    q: 'What documents are helpful when submitting a land proposal?',
+    a: 'Include the district/location, approximate land area (sq.m. or hectares), asking price, and cadastral or Hard Title reference so our development desk can evaluate feasibility quickly.',
+  },
+  {
+    q: 'How can agents or affiliates partner with Schneitec Property?',
+    a: 'Use the Agent & Affiliate quick action card above to pre-fill a partnership inquiry. Our brokerage desk will share commission structures and onboarding requirements.',
+  },
+]
+
+const CONTACT_EMAIL = 'info@schneitecproperty.com'
+
+/* ─── Modern GREYON Gradient Surfaces ────────────────────── */
+const GREYON_HERO_GRADIENT =
+  'bg-[radial-gradient(ellipse_at_top_right,#9c6b42_0%,transparent_60%),radial-gradient(ellipse_at_bottom_left,#4a2f1a_0%,transparent_45%),linear-gradient(135deg,#0c0805_0%,#2a1b11_50%,#170f0a_100%)]'
+
+const GREYON_BANNER_GRADIENT =
+  'bg-[radial-gradient(ellipse_at_top_right,#9c6b42_0%,transparent_55%),linear-gradient(135deg,#0c0805_0%,#2a1b11_48%,#170f0a_100%)]'
 export default function ContactPage() {
   const [activeTab, setActiveTab] = useState<TabType>('GENERAL')
+  const [step, setStep] = useState<1 | 2>(1)
+  const [copiedEmail, setCopiedEmail] = useState(false)
+  const [showFaq, setShowFaq] = useState(false)
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0)
 
-  // Form states per tab
-  const [generalForm, setGeneralForm] = useState({
+  // Shared Step 1 contact details
+  const [contactDetails, setContactDetails] = useState({
+    company: '',
     name: '',
-    phone: '',
     email: '',
+    phone: '',
+  })
+
+  // Step 2 details per inquiry category
+  const [generalDetails, setGeneralDetails] = useState({
     subject: '',
     message: '',
   })
 
-  const [landForm, setLandForm] = useState({
+  const [landDetails, setLandDetails] = useState({
     location: '',
     landSize: '',
     price: '',
     cadastral: '',
-    contactName: '',
-    phone: '',
-    email: '',
   })
 
-  const [productForm, setProductForm] = useState({
-    companyName: '',
+  const [productDetails, setProductDetails] = useState({
     mainProduct: '',
-    phone: '',
-    email: '',
-    lineId: '',
+    telegramOrLine: '',
     message: '',
   })
 
-  const [careerForm, setCareerForm] = useState({
-    name: '',
-    phone: '',
-    email: '',
+  const [careerDetails, setCareerDetails] = useState({
     position: '',
     resumeLink: '',
     fileName: '',
   })
 
-  // Submission state
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submittedTabs, setSubmittedTabs] = useState<Record<string, boolean>>({})
+  const [submittedTab, setSubmittedTab] = useState<TabType | null>(null)
 
-  const handleGeneralSubmit = (e: FormEvent) => {
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL)
+      setCopiedEmail(true)
+      setTimeout(() => setCopiedEmail(false), 2000)
+    } catch {
+      window.location.href = `mailto:${CONTACT_EMAIL}`
+    }
+  }
+
+  const scrollToForm = (presetTab?: TabType, presetSubject?: string) => {
+    if (presetTab) {
+      setActiveTab(presetTab)
+      setSubmittedTab(null)
+    }
+    if (presetSubject) {
+      setGeneralDetails((prev) => ({ ...prev, subject: presetSubject }))
+    }
+    const el = document.getElementById('contact-form-section')
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
+  const handleStepOneNext = (e: FormEvent) => {
+    e.preventDefault()
+    setStep(2)
+  }
+
+  const handleFinalSubmit = (e: FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     setTimeout(() => {
       setIsSubmitting(false)
-      setSubmittedTabs((prev) => ({ ...prev, [activeTab]: true }))
+      setSubmittedTab(activeTab)
     }, 600)
   }
 
-  const handleLandSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setSubmittedTabs((prev) => ({ ...prev, [activeTab]: true }))
-    }, 600)
-  }
-
-  const handleProductSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setSubmittedTabs((prev) => ({ ...prev, [activeTab]: true }))
-    }, 600)
-  }
-
-  const handleCareerSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setSubmittedTabs((prev) => ({ ...prev, [activeTab]: true }))
-    }, 600)
-  }
-
-  const resetActiveTabSubmission = () => {
-    setSubmittedTabs((prev) => ({ ...prev, [activeTab]: false }))
+  const resetSubmission = () => {
+    setSubmittedTab(null)
+    setStep(1)
   }
 
   const handleResumeFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setCareerForm((prev) => ({
+      setCareerDetails((prev) => ({
         ...prev,
         fileName: e.target.files![0].name,
       }))
     }
   }
 
-  const inputClass =
-    'w-full bg-transparent border-b border-greyon-stone py-3 text-sm md:text-base focus:outline-none focus:border-greyon-primary transition-colors mb-6 placeholder-greyon-muted text-greyon-ink'
+  const activePreview = PREVIEW_CONVERSATIONS[activeTab]
+
+  const fieldInputClass =
+    'w-full bg-white border border-greyon-stone/80 rounded-lg px-4 py-3 text-sm text-greyon-ink placeholder:text-greyon-muted/70 focus:outline-none focus:border-greyon-primary focus:ring-2 focus:ring-greyon-primary/15 transition-all'
+
+  const labelClass = 'block text-xs font-medium text-greyon-ink mb-1.5'
 
   return (
-    <main className="min-h-screen bg-greyon-cream text-greyon-ink pt-32 md:pt-40 pb-24">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        {/* ── Top Section: Headline ── */}
-        <h1 className="text-5xl md:text-[72px] lg:text-[80px] font-light leading-[1.05] tracking-tight mb-16">
-          CONNECT WITH<br />
-          OUR TEAM
-        </h1>
+    <main className="min-h-screen bg-greyon-cream text-greyon-ink">
+      {/* ── 1. MODERN GREYON GRADIENT HERO ───────────────────────────── */}
+      <section
+        className={`relative overflow-hidden ${GREYON_HERO_GRADIENT} text-greyon-sand pt-28 sm:pt-32 md:pt-36 pb-16 md:pb-24`}
+      >
+        {/* Subtle atmospheric radial glows & architectural grid */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-[480px] h-[480px] rounded-full bg-[#c4a35a]/15 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 -left-24 w-[420px] h-[420px] rounded-full bg-emerald-400/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(250,248,246,0.9) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
 
-        {/* ── Tabs Row ── */}
-        <div className="flex flex-wrap gap-8 md:gap-12 border-b border-greyon-stone w-full mb-12">
-          {TABS.map((tab) => {
-            const isActive = activeTab === tab
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                className={`text-xs md:text-sm font-semibold tracking-widest uppercase pb-4 relative cursor-pointer transition-colors ${
-                  isActive ? 'text-greyon-ink' : 'text-greyon-muted hover:text-greyon-ink'
-                }`}
-              >
-                {tab}
-                {isActive && (
-                  <motion.div
-                    layoutId="activeTabUnderline"
-                    className="absolute bottom-[-1px] left-0 w-full h-[2px] bg-greyon-primary"
-                    transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                  />
-                )}
-              </button>
-            )
-          })}
-        </div>
+        <div className="relative max-w-7xl mx-auto px-6 md:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Hero Left: Intro Copy & CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-6 space-y-6"
+            >
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#c4a35a]">
+                Contact Us
+              </span>
 
-        {/* ── Split Layout (Forms vs. Info) ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24">
-          {/* ── Left Column: Dynamic Forms (col-span-7) ── */}
-          <div className="col-span-1 lg:col-span-7">
-            <AnimatePresence mode="wait">
-              {submittedTabs[activeTab] ? (
-                <motion.div
-                  key={`${activeTab}-success`}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -15 }}
-                  transition={{ duration: 0.3 }}
-                  className="py-12 px-8 rounded-none bg-white border border-greyon-stone flex flex-col items-start gap-4 shadow-none"
+              <div className="space-y-2">
+                <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-light tracking-tight text-white leading-[1.1]">
+                  Contact us
+                </h1>
+                <p className="text-lg sm:text-xl font-light text-[#c4a35a]">
+                  We are here to help our clients &amp; partners.
+                </p>
+              </div>
+
+              <p className="text-sm sm:text-base text-greyon-sand/80 font-light leading-relaxed max-w-lg">
+                We appreciate your interest in Schneitec Property. Reach our Phnom Penh advisory
+                team by filling in the form below, submitting a land or product proposal, or
+                connecting through our direct channels.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => scrollToForm()}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#c4a35a] text-greyon-dark hover:bg-greyon-sand font-medium text-xs sm:text-sm tracking-wide transition-colors cursor-pointer"
                 >
-                  <div className="w-12 h-12 rounded-none bg-greyon-sand text-greyon-success flex items-center justify-center border border-greyon-stone/40">
+                  <span>Send us a message</span>
+                  <ArrowRight size={15} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowFaq(true)
+                    document
+                      .getElementById('contact-faq-banner')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium text-xs sm:text-sm tracking-wide transition-colors cursor-pointer"
+                >
+                  <span>Visit quick answers</span>
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Hero Right: Frosted Advisory Preview Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="lg:col-span-6"
+            >
+              <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5 sm:p-5 space-y-3.5 shadow-2xl shadow-black/25">
+                {/* Inner Conversation Card */}
+                <div className="group relative w-full h-56 sm:h-64 md:h-72 overflow-hidden rounded-xl bg-[#1a110d] border border-white/10">
+                  <img
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLd2iPV4MsgxHivWWPDjMWhNPyK7BWPxFv98bvu-hWLqElsPePJwSdzXY&s=10"
+                    alt="Schneitec Property — Phnom Penh Advisory & Architectural Residences"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                {/* Bottom 2 Mini Info Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="rounded-xl bg-[#faf8f6] text-greyon-ink p-3.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-greyon-primary/10 text-greyon-primary flex items-center justify-center shrink-0">
+                        <Mail size={15} />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-[9px] font-mono uppercase tracking-widest text-greyon-muted">
+                          Email
+                        </span>
+                        <span className="block text-xs font-medium text-greyon-ink truncate">
+                          {CONTACT_EMAIL}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      aria-label="Copy email address"
+                      className="p-1.5 rounded-md text-greyon-muted hover:text-greyon-primary hover:bg-greyon-sand/50 transition-colors cursor-pointer shrink-0"
+                    >
+                      {copiedEmail ? <Check size={14} /> : <Copy size={14} />}
+                    </button>
+                  </div>
+
+                  <div className="rounded-xl bg-[#faf8f6] text-greyon-ink p-3.5 flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-[#c4a35a]/15 text-[#9a7b34] flex items-center justify-center shrink-0">
+                      <MapPin size={15} />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[9px] font-mono uppercase tracking-widest text-greyon-muted">
+                        Our Offices
+                      </span>
+                      <span className="block text-xs font-medium text-greyon-ink truncate">
+                        Phnom Penh, Cambodia
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2. CONVERSATION FORM + 2x2 ADDITIONAL OPTIONS ────────────── */}
+      <section
+        id="contact-form-section"
+        className="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 scroll-mt-24"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* Left Column: 2-Step Conversation Form Card */}
+          <div className="lg:col-span-6 bg-white border border-greyon-stone/70 rounded-2xl p-6 sm:p-8 md:p-10 shadow-sm shadow-stone-900/[0.03]">
+            <AnimatePresence mode="wait">
+              {submittedTab ? (
+                <motion.div
+                  key="contact-success"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.3 }}
+                  className="py-8 flex flex-col items-start gap-4"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-greyon-primary/10 text-greyon-primary flex items-center justify-center">
                     <CheckCircle2 size={26} />
                   </div>
-                  <h3 className="text-2xl font-light text-greyon-ink">
-                    THANK YOU!
-                  </h3>
-                  <p className="text-greyon-muted font-light text-sm md:text-base leading-relaxed max-w-lg">
-                    {activeTab === 'GENERAL' &&
-                      'For reaching out to The Creators HQ. We have received your inquiry regarding our real estate projects and services. Our representative will be in touch with you shortly.'}
-                    {activeTab === 'LAND PROPOSAL' &&
-                      'For your land proposal submission. Our development advisory team will carefully review the site parameters and contact you to explore potential collaboration.'}
-                    {activeTab === 'PRODUCT PROPOSAL' &&
-                      'For sharing your product proposal. We appreciate your submission and our procurement specialists will contact you if there is an architectural alignment.'}
-                    {activeTab === 'CAREERS' &&
-                      'For your interest in joining The Creators HQ. Your application has been received and our HR department will review your profile.'}
+                  <span className="text-[11px] font-mono uppercase tracking-widest text-[#c4a35a]">
+                    INQUIRY RECEIVED · {TAB_LABELS[submittedTab]}
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-light text-greyon-ink">
+                    Thank you, {contactDetails.name || 'valued guest'}.
+                  </h2>
+                  <p className="text-sm text-greyon-muted font-light leading-relaxed">
+                    {submittedTab === 'GENERAL' &&
+                      'We have received your message regarding our residences and services. Our Phnom Penh advisory team will respond to your email shortly.'}
+                    {submittedTab === 'LAND PROPOSAL' &&
+                      'Thank you for sharing your land opportunity. Our development advisory team will review the site parameters and contact you directly.'}
+                    {submittedTab === 'PRODUCT PROPOSAL' &&
+                      'We appreciate your supplier submission. Our procurement specialists will reach out if there is alignment with our upcoming projects.'}
+                    {submittedTab === 'CAREERS' &&
+                      'Your profile has been received by our Talent Desk in Phnom Penh. Our recruitment team will review your background and follow up.'}
                   </p>
                   <button
                     type="button"
-                    onClick={resetActiveTabSubmission}
-                    className="mt-4 inline-flex items-center gap-2 bg-greyon-primary text-white px-6 py-2.5 rounded-none text-xs font-medium uppercase tracking-wider hover:bg-greyon-primary-hover transition-colors cursor-pointer shadow-none"
+                    onClick={resetSubmission}
+                    className="mt-2 inline-flex items-center gap-2 bg-greyon-primary text-white hover:bg-greyon-primary-hover px-6 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase transition-colors cursor-pointer"
                   >
                     <RefreshCw size={14} />
                     <span>Submit Another Inquiry</span>
@@ -187,561 +384,586 @@ export default function ContactPage() {
                 </motion.div>
               ) : (
                 <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0, y: 12 }}
+                  key={`form-step-${step}`}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.25 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.22 }}
+                  className="space-y-6"
                 >
-                  {/* ── 1. GENERAL TAB FORM ── */}
-                  {activeTab === 'GENERAL' && (
-                    <form onSubmit={handleGeneralSubmit} className="flex flex-col">
-                      <input
-                        type="text"
-                        required
-                        placeholder="Full name *"
-                        value={generalForm.name}
-                        onChange={(e) =>
-                          setGeneralForm({ ...generalForm, name: e.target.value })
-                        }
-                        className={inputClass}
-                      />
+                  {/* Form Header */}
+                  <div className="space-y-2">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-greyon-ink tracking-tight">
+                      Let&apos;s start a conversation
+                    </h2>
+                    <p className="text-xs sm:text-sm text-greyon-muted font-light leading-relaxed">
+                      Fill out the form and someone from our team will get back to you as soon as
+                      possible.
+                    </p>
+                  </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-8">
+                  {/* Step Badge */}
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-greyon-primary/10 text-greyon-primary text-[11px] font-semibold uppercase tracking-wider">
+                      {step === 1
+                        ? 'Step 1 of 2 · Your Details'
+                        : `Step 2 of 2 · ${TAB_LABELS[activeTab]} Details`}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`h-1.5 w-6 rounded-full transition-colors ${step === 1 ? 'bg-greyon-primary' : 'bg-greyon-primary/40'
+                          }`}
+                      />
+                      <span
+                        className={`h-1.5 w-6 rounded-full transition-colors ${step === 2 ? 'bg-greyon-primary' : 'bg-greyon-stone/70'
+                          }`}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Inquiry Category Pills */}
+                  {/* <div className="space-y-1.5">
+                    <span className={labelClass}>Inquiry Topic</span>
+                    <div className="flex flex-wrap gap-2">
+                      {TABS.map((tab) => {
+                        const isActive = activeTab === tab
+                        return (
+                          <button
+                            key={tab}
+                            type="button"
+                            onClick={() => setActiveTab(tab)}
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${isActive
+                              ? 'bg-greyon-primary text-white border-greyon-primary'
+                              : 'bg-greyon-cream text-greyon-muted border-greyon-stone/80 hover:border-greyon-primary/50 hover:text-greyon-ink'
+                              }`}
+                          >
+                            {TAB_LABELS[tab]}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div> */}
+
+                  {/* STEP 1: Contact Details */}
+                  {step === 1 && (
+                    <form onSubmit={handleStepOneNext} className="space-y-4">
+                      <div>
+                        <label className={labelClass}>
+                          {activeTab === 'PRODUCT PROPOSAL' ? 'Company name *' : 'Company (optional)'}
+                        </label>
                         <input
-                          type="tel"
-                          required
-                          placeholder="Mobile phone *"
-                          value={generalForm.phone}
+                          type="text"
+                          required={activeTab === 'PRODUCT PROPOSAL'}
+                          placeholder="Enter your company"
+                          value={contactDetails.company}
                           onChange={(e) =>
-                            setGeneralForm({ ...generalForm, phone: e.target.value })
+                            setContactDetails({ ...contactDetails, company: e.target.value })
                           }
-                          className={inputClass}
-                        />
-                        <input
-                          type="email"
-                          required
-                          placeholder="Email *"
-                          value={generalForm.email}
-                          onChange={(e) =>
-                            setGeneralForm({ ...generalForm, email: e.target.value })
-                          }
-                          className={inputClass}
+                          className={fieldInputClass}
                         />
                       </div>
 
-                      <input
-                        type="text"
-                        required
-                        placeholder="Subject *"
-                        value={generalForm.subject}
-                        onChange={(e) =>
-                          setGeneralForm({ ...generalForm, subject: e.target.value })
-                        }
-                        className={inputClass}
-                      />
+                      <div>
+                        <label className={labelClass}>Full name *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Enter your name"
+                          value={contactDetails.name}
+                          onChange={(e) =>
+                            setContactDetails({ ...contactDetails, name: e.target.value })
+                          }
+                          className={fieldInputClass}
+                        />
+                      </div>
 
-                      <textarea
-                        required
-                        rows={4}
-                        placeholder="Message *"
-                        value={generalForm.message}
-                        onChange={(e) =>
-                          setGeneralForm({ ...generalForm, message: e.target.value })
-                        }
-                        className={`${inputClass} resize-none`}
-                      />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className={labelClass}>Email address *</label>
+                          <input
+                            type="email"
+                            required
+                            placeholder="Enter your email address"
+                            value={contactDetails.email}
+                            onChange={(e) =>
+                              setContactDetails({ ...contactDetails, email: e.target.value })
+                            }
+                            className={fieldInputClass}
+                          />
+                        </div>
 
-                      <div className="pt-2">
+                        <div>
+                          <label className={labelClass}>Mobile phone *</label>
+                          <input
+                            type="tel"
+                            required
+                            placeholder="+855 12 345 678"
+                            value={contactDetails.phone}
+                            onChange={(e) =>
+                              setContactDetails({ ...contactDetails, phone: e.target.value })
+                            }
+                            className={fieldInputClass}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="pt-2 flex justify-end">
                         <button
                           type="submit"
-                          disabled={isSubmitting}
-                          className="bg-greyon-primary text-white px-8 py-3 rounded-none text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50 shadow-none"
+                          className="inline-flex items-center gap-2 px-7 py-2.5 rounded-full bg-greyon-primary text-white hover:bg-greyon-primary-hover text-xs sm:text-sm font-medium transition-colors cursor-pointer"
                         >
-                          {isSubmitting ? 'Sending...' : 'Submit'}
+                          <span>Next</span>
+                          <ArrowRight size={15} />
                         </button>
                       </div>
                     </form>
                   )}
 
-                  {/* ── 2. LAND PROPOSAL TAB FORM ── */}
-                  {activeTab === 'LAND PROPOSAL' && (
-                    <div>
-                      <div className="mb-8">
-                        <h2 className="text-xl md:text-2xl font-light text-greyon-ink mb-2">
-                          Present Your Land Opportunity
-                        </h2>
-                        <p className="text-greyon-muted font-light text-sm leading-relaxed max-w-xl">
-                          We welcome submissions for potential development sites that align with our vision for high-quality residential and mixed-use projects.
-                        </p>
-                      </div>
-
-                      <form onSubmit={handleLandSubmit} className="flex flex-col">
-                        <input
-                          type="text"
-                          required
-                          placeholder="Address / Location *"
-                          value={landForm.location}
-                          onChange={(e) =>
-                            setLandForm({ ...landForm, location: e.target.value })
-                          }
-                          className={inputClass}
-                        />
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-8">
-                          <input
-                            type="text"
-                            required
-                            placeholder="Land size (e.g. Rai, sq.m.) *"
-                            value={landForm.landSize}
-                            onChange={(e) =>
-                              setLandForm({ ...landForm, landSize: e.target.value })
-                            }
-                            className={inputClass}
-                          />
-                          <input
-                            type="text"
-                            required
-                            placeholder="Price (THB) *"
-                            value={landForm.price}
-                            onChange={(e) =>
-                              setLandForm({ ...landForm, price: e.target.value })
-                            }
-                            className={inputClass}
-                          />
-                        </div>
-
-                        <input
-                          type="text"
-                          required
-                          placeholder="Position – Cadastral number *"
-                          value={landForm.cadastral}
-                          onChange={(e) =>
-                            setLandForm({ ...landForm, cadastral: e.target.value })
-                          }
-                          className={inputClass}
-                        />
-
-                        <input
-                          type="text"
-                          required
-                          placeholder="Name of contact person *"
-                          value={landForm.contactName}
-                          onChange={(e) =>
-                            setLandForm({ ...landForm, contactName: e.target.value })
-                          }
-                          className={inputClass}
-                        />
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-8">
-                          <input
-                            type="tel"
-                            required
-                            placeholder="Mobile phone *"
-                            value={landForm.phone}
-                            onChange={(e) =>
-                              setLandForm({ ...landForm, phone: e.target.value })
-                            }
-                            className={inputClass}
-                          />
-                          <input
-                            type="email"
-                            required
-                            placeholder="Email *"
-                            value={landForm.email}
-                            onChange={(e) =>
-                              setLandForm({ ...landForm, email: e.target.value })
-                            }
-                            className={inputClass}
-                          />
-                        </div>
-
-                        <div className="pt-2">
-                          <button
-                            type="submit"
-                            disabled={isSubmitting}
-                            className="bg-greyon-primary text-white px-8 py-3 rounded-none text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50 shadow-none"
-                          >
-                            {isSubmitting ? 'Submitting...' : 'Submit'}
-                          </button>
-                        </div>
-                      </form>
-                    </div>
-                  )}
-
-                  {/* ── 3. PRODUCT PROPOSAL TAB FORM ── */}
-                  {activeTab === 'PRODUCT PROPOSAL' && (
-                    <div>
-                      <div className="mb-8">
-                        <h2 className="text-xl md:text-2xl font-light text-greyon-ink mb-2">
-                          Introduce Your Product Innovation
-                        </h2>
-                        <p className="text-greyon-muted font-light text-sm leading-relaxed max-w-xl">
-                          Suppliers may propose materials, products, or solutions that support our commitment to exceptional quality and innovation.
-                        </p>
-                      </div>
-
-                      <form onSubmit={handleProductSubmit} className="flex flex-col">
-                        <input
-                          type="text"
-                          required
-                          placeholder="Company name *"
-                          value={productForm.companyName}
-                          onChange={(e) =>
-                            setProductForm({ ...productForm, companyName: e.target.value })
-                          }
-                          className={inputClass}
-                        />
-
-                        <div className="relative mb-6">
-                          <select
-                            required
-                            value={productForm.mainProduct}
-                            onChange={(e) =>
-                              setProductForm({ ...productForm, mainProduct: e.target.value })
-                            }
-                            className="w-full bg-transparent border-b border-greyon-stone py-3 text-sm md:text-base focus:outline-none focus:border-greyon-primary transition-colors text-greyon-ink cursor-pointer appearance-none"
-                          >
-                            <option value="" disabled className="text-greyon-muted">
-                              Main product *
-                            </option>
-                            <option value="Product Supply Only" className="text-greyon-ink">
-                              Supply Only
-                            </option>
-                            <option value="Supply & Installation" className="text-greyon-ink">
-                              Supply &amp; Installation
-                            </option>
-                            <option value="Installation Only" className="text-greyon-ink">
-                              Installation Only
-                            </option>
-                          </select>
-                          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1 text-greyon-muted">
-                            <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                              <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
-                            </svg>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-8">
-                          <input
-                            type="tel"
-                            required
-                            placeholder="Mobile phone *"
-                            value={productForm.phone}
-                            onChange={(e) =>
-                              setProductForm({ ...productForm, phone: e.target.value })
-                            }
-                            className={inputClass}
-                          />
-                          <input
-                            type="email"
-                            required
-                            placeholder="Email *"
-                            value={productForm.email}
-                            onChange={(e) =>
-                              setProductForm({ ...productForm, email: e.target.value })
-                            }
-                            className={inputClass}
-                          />
-                        </div>
-
-                        <input
-                          type="text"
-                          required
-                          placeholder="Line ID *"
-                          value={productForm.lineId}
-                          onChange={(e) =>
-                            setProductForm({ ...productForm, lineId: e.target.value })
-                          }
-                          className={inputClass}
-                        />
-
-                        <textarea
-                          rows={3}
-                          placeholder="Brief description of proposed materials or solutions (optional)"
-                          value={productForm.message}
-                          onChange={(e) =>
-                            setProductForm({ ...productForm, message: e.target.value })
-                          }
-                          className={`${inputClass} resize-none`}
-                        />
-
-                        <div className="pt-2">
-                          <button
-                            type="submit"
-                            disabled={isSubmitting}
-                            className="bg-greyon-primary text-white px-8 py-3 rounded-none text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50 shadow-none"
-                          >
-                            {isSubmitting ? 'Submitting...' : 'Submit'}
-                          </button>
-                        </div>
-                      </form>
-                    </div>
-                  )}
-
-                  {/* ── 4. CAREERS TAB FORM ── */}
-                  {activeTab === 'CAREERS' && (
-                    <div>
-                      <div className="mb-8">
-                        <h2 className="text-xl md:text-2xl font-light text-greyon-ink mb-2">
-                          Create spaces that inspire
-                        </h2>
-                        <p className="text-greyon-muted font-light text-sm leading-relaxed max-w-xl">
-                          Join The Creators HQ and be part of a culture that celebrates innovation, individuality, and the art of refined living.
-                        </p>
-                      </div>
-
-                      <form onSubmit={handleCareerSubmit} className="flex flex-col">
-                        <input
-                          type="text"
-                          required
-                          placeholder="Full name *"
-                          value={careerForm.name}
-                          onChange={(e) =>
-                            setCareerForm({ ...careerForm, name: e.target.value })
-                          }
-                          className={inputClass}
-                        />
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-8">
-                          <input
-                            type="tel"
-                            required
-                            placeholder="Mobile phone *"
-                            value={careerForm.phone}
-                            onChange={(e) =>
-                              setCareerForm({ ...careerForm, phone: e.target.value })
-                            }
-                            className={inputClass}
-                          />
-                          <input
-                            type="email"
-                            required
-                            placeholder="Email *"
-                            value={careerForm.email}
-                            onChange={(e) =>
-                              setCareerForm({ ...careerForm, email: e.target.value })
-                            }
-                            className={inputClass}
-                          />
-                        </div>
-
-                        <input
-                          type="text"
-                          required
-                          placeholder="Interested position and department *"
-                          value={careerForm.position}
-                          onChange={(e) =>
-                            setCareerForm({ ...careerForm, position: e.target.value })
-                          }
-                          className={inputClass}
-                        />
-
-                        {/* Resume upload or link */}
-                        <div className="mb-8">
-                          <label className="block text-xs font-semibold uppercase tracking-wider text-greyon-muted mb-3">
-                            Resume / CV (Upload File or Document Link) *
-                          </label>
-
-                          <div className="relative border border-dashed border-greyon-stone rounded-none p-5 text-center hover:border-greyon-primary transition-colors bg-white/50">
+                  {/* STEP 2: Topic-Specific Details */}
+                  {step === 2 && (
+                    <form onSubmit={handleFinalSubmit} className="space-y-4">
+                      {activeTab === 'GENERAL' && (
+                        <>
+                          <div>
+                            <label className={labelClass}>Subject *</label>
                             <input
-                              type="file"
-                              accept=".pdf,.doc,.docx"
-                              onChange={handleResumeFileChange}
-                              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                              type="text"
+                              required
+                              placeholder="How can we assist you?"
+                              value={generalDetails.subject}
+                              onChange={(e) =>
+                                setGeneralDetails({ ...generalDetails, subject: e.target.value })
+                              }
+                              className={fieldInputClass}
                             />
-                            <div className="flex flex-col items-center justify-center gap-1.5">
-                              <UploadCloud size={24} className="text-greyon-muted" />
-                              <p className="text-xs text-greyon-ink font-medium">
-                                {careerForm.fileName ? (
-                                  <span className="text-greyon-ink font-semibold">
-                                    Selected: {careerForm.fileName}
-                                  </span>
-                                ) : (
-                                  'Click or drag your Resume/CV here (PDF or DOC)'
-                                )}
-                              </p>
-                              <p className="text-[11px] text-greyon-muted">Max file size 10MB</p>
+                          </div>
+                          <div>
+                            <label className={labelClass}>Message *</label>
+                            <textarea
+                              required
+                              rows={4}
+                              placeholder="Tell us about your residence inquiry, preferred viewing dates, or questions..."
+                              value={generalDetails.message}
+                              onChange={(e) =>
+                                setGeneralDetails({ ...generalDetails, message: e.target.value })
+                              }
+                              className={`${fieldInputClass} resize-none`}
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      {activeTab === 'LAND PROPOSAL' && (
+                        <>
+                          <div>
+                            <label className={labelClass}>Address / Location *</label>
+                            <input
+                              type="text"
+                              required
+                              placeholder="e.g. Chroy Changvar, Phnom Penh"
+                              value={landDetails.location}
+                              onChange={(e) =>
+                                setLandDetails({ ...landDetails, location: e.target.value })
+                              }
+                              className={fieldInputClass}
+                            />
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                              <label className={labelClass}>Land size (sq.m. / Ha) *</label>
+                              <input
+                                type="text"
+                                required
+                                placeholder="e.g. 3,500 sq.m."
+                                value={landDetails.landSize}
+                                onChange={(e) =>
+                                  setLandDetails({ ...landDetails, landSize: e.target.value })
+                                }
+                                className={fieldInputClass}
+                              />
+                            </div>
+                            <div>
+                              <label className={labelClass}>Asking price (USD) *</label>
+                              <input
+                                type="text"
+                                required
+                                placeholder="e.g. $2,500 / sq.m."
+                                value={landDetails.price}
+                                onChange={(e) =>
+                                  setLandDetails({ ...landDetails, price: e.target.value })
+                                }
+                                className={fieldInputClass}
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className={labelClass}>Title / Cadastral reference *</label>
+                            <input
+                              type="text"
+                              required
+                              placeholder="Hard Title / Cadastral number"
+                              value={landDetails.cadastral}
+                              onChange={(e) =>
+                                setLandDetails({ ...landDetails, cadastral: e.target.value })
+                              }
+                              className={fieldInputClass}
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      {activeTab === 'PRODUCT PROPOSAL' && (
+                        <>
+                          <div>
+                            <label className={labelClass}>Supply scope *</label>
+                            <select
+                              required
+                              value={productDetails.mainProduct}
+                              onChange={(e) =>
+                                setProductDetails({
+                                  ...productDetails,
+                                  mainProduct: e.target.value,
+                                })
+                              }
+                              className={`${fieldInputClass} cursor-pointer`}
+                            >
+                              <option value="" disabled>
+                                Select supply scope
+                              </option>
+                              <option value="Supply Only">Supply Only</option>
+                              <option value="Supply & Installation">Supply &amp; Installation</option>
+                              <option value="Installation Only">Installation Only</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className={labelClass}>Telegram / Line ID *</label>
+                            <input
+                              type="text"
+                              required
+                              placeholder="@username or contact ID"
+                              value={productDetails.telegramOrLine}
+                              onChange={(e) =>
+                                setProductDetails({
+                                  ...productDetails,
+                                  telegramOrLine: e.target.value,
+                                })
+                              }
+                              className={fieldInputClass}
+                            />
+                          </div>
+                          <div>
+                            <label className={labelClass}>Proposed materials or solutions</label>
+                            <textarea
+                              rows={3}
+                              placeholder="Brief description of products, certifications, or catalog link..."
+                              value={productDetails.message}
+                              onChange={(e) =>
+                                setProductDetails({ ...productDetails, message: e.target.value })
+                              }
+                              className={`${fieldInputClass} resize-none`}
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      {activeTab === 'CAREERS' && (
+                        <>
+                          <div>
+                            <label className={labelClass}>Interested position &amp; department *</label>
+                            <input
+                              type="text"
+                              required
+                              placeholder="e.g. Architectural Project Lead — Design Studio"
+                              value={careerDetails.position}
+                              onChange={(e) =>
+                                setCareerDetails({ ...careerDetails, position: e.target.value })
+                              }
+                              className={fieldInputClass}
+                            />
+                          </div>
+
+                          <div>
+                            <label className={labelClass}>Resume / CV upload (PDF or DOCX)</label>
+                            <div className="relative border border-dashed border-greyon-stone rounded-lg p-4 text-center hover:border-greyon-primary transition-colors bg-greyon-cream/60">
+                              <input
+                                type="file"
+                                accept=".pdf,.doc,.docx"
+                                onChange={handleResumeFileChange}
+                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                              />
+                              <div className="flex flex-col items-center justify-center gap-1">
+                                <UploadCloud size={20} className="text-greyon-primary" />
+                                <p className="text-xs text-greyon-ink font-medium">
+                                  {careerDetails.fileName
+                                    ? `Selected: ${careerDetails.fileName}`
+                                    : 'Click or drag your Resume/CV here'}
+                                </p>
+                                <p className="text-[11px] text-greyon-muted">Max file size 5MB</p>
+                              </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-3 my-3">
-                            <div className="h-px bg-greyon-stone flex-1" />
-                            <span className="text-[11px] uppercase tracking-wider text-greyon-muted font-medium">
-                              Or paste link
-                            </span>
-                            <div className="h-px bg-greyon-stone flex-1" />
+                          <div>
+                            <label className={labelClass}>Portfolio or CV URL</label>
+                            <input
+                              type="url"
+                              placeholder="https://linkedin.com/in/... or Google Drive link"
+                              value={careerDetails.resumeLink}
+                              onChange={(e) =>
+                                setCareerDetails({ ...careerDetails, resumeLink: e.target.value })
+                              }
+                              className={fieldInputClass}
+                            />
                           </div>
+                        </>
+                      )}
 
-                          <input
-                            type="url"
-                            placeholder="Resume / CV Link (e.g. Google Drive, LinkedIn) *"
-                            value={careerForm.resumeLink}
-                            onChange={(e) =>
-                              setCareerForm({ ...careerForm, resumeLink: e.target.value })
-                            }
-                            className={inputClass}
-                          />
-                        </div>
+                      <div className="pt-2 flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setStep(1)}
+                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-greyon-stone text-greyon-ink hover:border-greyon-primary text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+                        >
+                          <ArrowLeft size={14} />
+                          <span>Back</span>
+                        </button>
 
-                        <div className="pt-2">
-                          <button
-                            type="submit"
-                            disabled={isSubmitting}
-                            className="bg-greyon-primary text-white px-8 py-3 rounded-none text-sm hover:bg-greyon-primary-hover transition-colors cursor-pointer disabled:opacity-50 shadow-none"
-                          >
-                            {isSubmitting ? 'Submitting Application...' : 'Submit'}
-                          </button>
-                        </div>
-                      </form>
-                    </div>
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="inline-flex items-center gap-2 px-7 py-2.5 rounded-full bg-greyon-primary text-white hover:bg-greyon-primary-hover disabled:opacity-50 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+                        >
+                          <span>{isSubmitting ? 'Submitting...' : 'Send Message'}</span>
+                          <ArrowRight size={15} />
+                        </button>
+                      </div>
+                    </form>
                   )}
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          {/* ── Right Column: Contact Info & Cards (col-span-5) ── */}
-          <div className="col-span-1 lg:col-span-5 flex flex-col justify-between">
-            <div>
-              {/* Address Details */}
-              <div className="space-y-6 text-greyon-ink/80 font-light leading-relaxed">
-                <div>
-                  <h3 className="text-base font-medium text-greyon-ink mb-1">
-                    The Creators HQ Co, Ltd.
-                  </h3>
-                  <p className="text-sm">
-                    65/218 Floor 26, Chamnan Phenjati Business Center, Rama 9 Road, Huaykwang Sub-district, Huaykwang District, Bangkok, 10310
-                  </p>
-                </div>
+          {/* Right Column: Additional Contact Options (2x2 Card Grid) */}
+          <div className="lg:col-span-6 space-y-5">
+            <h2 className="text-lg sm:text-xl font-semibold text-greyon-ink tracking-tight">
+              Additional contact options
+            </h2>
 
-                <div className="pt-2 border-t border-greyon-stone/40 flex items-start gap-3 text-sm">
-                  <Train size={18} className="text-greyon-muted shrink-0 mt-0.5" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Card 1: Email */}
+              <div className="bg-white border border-greyon-stone/70 rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-greyon-gold/60 transition-colors">
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-greyon-primary/10 text-greyon-primary flex items-center justify-center">
+                    <Mail size={18} />
+                  </div>
                   <div>
-                    <span className="font-medium text-greyon-ink block">
-                      Public Transportation
-                    </span>
-                    <span>MRT Rama 9 Station, Exit 1</span>
+                    <h3 className="text-sm font-semibold text-greyon-ink">Email</h3>
+                    <p className="text-xs text-greyon-muted mt-1 break-all">{CONTACT_EMAIL}</p>
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-greyon-stone/40 flex flex-col sm:flex-row sm:items-center gap-4 text-sm">
-                  <div className="flex items-center gap-2">
-                    <Phone size={15} className="text-greyon-muted shrink-0" />
-                    <span>T :</span>
-                    <a
-                      href="tel:022462195"
-                      className="text-greyon-ink hover:underline underline-offset-4 font-normal"
-                    >
-                      (+66) 02 246 2195
-                    </a>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Mail size={15} className="text-greyon-muted shrink-0" />
-                    <span>E :</span>
-                    <a
-                      href="mailto:info@thecreatorshq.com?subject=Contact%20The%20Creators%20HQ"
-                      className="text-greyon-ink hover:underline underline-offset-4 font-normal"
-                    >
-                      info@thecreatorshq.com
-                    </a>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-greyon-stone/80 bg-greyon-cream/60 hover:border-greyon-primary text-xs font-medium text-greyon-ink transition-colors cursor-pointer"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check size={13} className="text-greyon-primary" />
+                      <span>Email copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={13} className="text-greyon-muted" />
+                      <span>Copy email</span>
+                    </>
+                  )}
+                </button>
               </div>
 
-              {/* Map Placeholder */}
-              <div className="w-full aspect-video bg-greyon-sand mt-8 mb-12 rounded-none border border-greyon-stone/60 shadow-none overflow-hidden relative group">
-                <img
-                  src="https://cdn.prod.website-files.com/692e90b31f7640dcffe64cf6/69883028dc4a1440775dad60_decoration.webp"
-                  alt="Chamnan Phenjati Business Center - The Creators HQ"
-                  className="w-full h-full object-cover object-center filter grayscale contrast-125 group-hover:scale-105 group-hover:filter-none transition-all duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-5 text-white">
-                  <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-greyon-sand mb-1">
-                    <Building2 size={14} />
-                    <span>Headquarters &amp; Executive Office</span>
+              {/* Card 2: Direct Phone & Social */}
+              <div className="bg-white border border-greyon-stone/70 rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-greyon-gold/60 transition-colors">
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#c4a35a]/15 text-[#9a7b34] flex items-center justify-center">
+                    <Globe size={18} />
                   </div>
-                  <p className="text-sm font-light text-white/95">
-                    Chamnan Phenjati Business Center, Rama 9
-                  </p>
+                  <div>
+                    <h3 className="text-sm font-semibold text-greyon-ink">Direct Desk &amp; Social</h3>
+                    <p className="text-xs text-greyon-muted mt-1 leading-relaxed">
+                      Speak with our Phnom Penh sales desk or follow project milestones.
+                    </p>
+                  </div>
                 </div>
-                <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-none text-[11px] font-medium text-greyon-ink flex items-center gap-1.5 shadow-none border border-stone-200/60">
-                  <MapPin size={12} className="text-greyon-danger" />
-                  <span>Bangkok 10310</span>
-                </div>
-              </div>
-            </div>
 
-            {/* Agent & Affiliate Cards */}
-            <div className="space-y-4">
-              {/* Creators Agent Card */}
-              <div className="bg-white p-6 rounded-none border border-greyon-stone hover:border-greyon-gold/50 transition-all flex flex-col justify-between shadow-none">
-                <div>
-                  <h3 className="text-base font-semibold text-greyon-ink mb-2">
-                    Creators Agent
-                  </h3>
-                  <p className="text-xs md:text-sm text-greyon-muted font-light leading-relaxed mb-4">
-                    Become a Creators HQ Agent and expand your portfolio with premium creative properties. Refer customers, secure bookings, and earn commission on every successful sales.
-                  </p>
-                </div>
-                <div>
+                <div className="space-y-2">
                   <a
-                    href="#agent"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      setActiveTab('GENERAL')
-                      setGeneralForm((prev) => ({
-                        ...prev,
-                        subject: 'Application: Creators Agent Network',
-                      }))
-                    }}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase text-greyon-primary hover:text-greyon-primary-hover transition-colors cursor-pointer group"
+                    href="tel:+85523900888"
+                    className="inline-flex items-center gap-2 text-xs font-medium text-greyon-primary hover:underline underline-offset-4"
                   >
-                    <span>Join Our Network</span>
-                    <ArrowUpRight
-                      size={14}
-                      className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                    />
+                    <Phone size={13} />
+                    <span>(+855) 23 900 888</span>
                   </a>
+                  <p className="text-[11px] text-greyon-muted">Mon – Sat · 08:30 – 17:30</p>
                 </div>
               </div>
 
-              {/* Creators Affiliate Card */}
-              <div className="bg-white p-6 rounded-none border border-greyon-stone hover:border-greyon-gold/50 transition-all flex flex-col justify-between shadow-none">
-                <div>
-                  <h3 className="text-base font-semibold text-greyon-ink mb-2">
-                    Creators Affiliate
-                  </h3>
-                  <p className="text-xs md:text-sm text-greyon-muted font-light leading-relaxed mb-4">
-                    Become a Creators HQ affiliate and earn from your referral. Share our creative living spaces with your audience and turn your network into passive income.
-                  </p>
+              {/* Card 3: Phnom Penh Headquarters */}
+              <div className="bg-white border border-greyon-stone/70 rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-greyon-gold/60 transition-colors">
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-greyon-primary/10 text-greyon-primary flex items-center justify-center">
+                    <Building2 size={18} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold text-greyon-ink">Phnom Penh Office</h3>
+                    <p className="text-xs text-greyon-muted mt-1 leading-relaxed">
+                      Schneitec Property Headquarters, Phnom Penh, Kingdom of Cambodia
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <a
-                    href="#affiliate"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      setActiveTab('GENERAL')
-                      setGeneralForm((prev) => ({
-                        ...prev,
-                        subject: 'Application: Creators Affiliate Program',
-                      }))
-                    }}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase text-greyon-primary hover:text-greyon-primary-hover transition-colors cursor-pointer group"
+
+                <a
+                  href="https://maps.google.com/?q=Phnom+Penh+Cambodia"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-greyon-primary hover:text-greyon-primary-hover transition-colors group"
+                >
+                  <span>Get directions</span>
+                  <ArrowRight
+                    size={13}
+                    className="group-hover:translate-x-0.5 transition-transform"
+                  />
+                </a>
+              </div>
+
+              {/* Card 4: Agent & Affiliate Network */}
+              <div className="bg-white border border-greyon-stone/70 rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-greyon-gold/60 transition-colors">
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#c4a35a]/15 text-[#9a7b34] flex items-center justify-center">
+                    <MapPin size={18} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold text-greyon-ink">
+                      Agent &amp; Affiliate Network
+                    </h3>
+                    <p className="text-xs text-greyon-muted mt-1 leading-relaxed">
+                      Partner with Schneitec Property on prime residences and earn referral
+                      commissions.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      scrollToForm('GENERAL', 'Application: Schneitec Agent Network')
+                    }
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-greyon-primary hover:text-greyon-primary-hover transition-colors cursor-pointer"
                   >
-                    <span>Apply as Affiliate</span>
-                    <ArrowUpRight
-                      size={14}
-                      className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                    />
-                  </a>
+                    <span>Join as Agent</span>
+                    <ArrowUpRight size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      scrollToForm('GENERAL', 'Application: Schneitec Affiliate Program')
+                    }
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#9a7b34] hover:text-greyon-ink transition-colors cursor-pointer"
+                  >
+                    <span>Affiliate</span>
+                    <ArrowUpRight size={13} />
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* ── 3. MODERN GREYON GRADIENT FAQ / HELP CTA BANNER ──────────── */}
+      <section
+        id="contact-faq-banner"
+        className="max-w-7xl mx-auto px-6 md:px-12 pb-20 md:pb-28"
+      >
+        <div
+          className={`relative overflow-hidden rounded-2xl ${GREYON_BANNER_GRADIENT} border border-[#c4a35a]/25 p-8 sm:p-10 md:p-12 text-white`}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#c4a35a]/15 blur-3xl"
+          />
+
+          <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#c4a35a]">
+                <HelpCircle size={14} />
+                <span>Client Advisory Desk</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-light tracking-tight text-white">
+                Do you have questions? We have the answers.
+              </h2>
+              <p className="text-xs sm:text-sm text-greyon-sand/80 font-light leading-relaxed">
+                Explore quick answers about private viewings, land proposals, and agent
+                partnerships with Schneitec Property.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowFaq((prev) => !prev)}
+              className="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#faf8f6] text-greyon-dark hover:bg-[#c4a35a] text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+            >
+              <span>
+                {showFaq ? 'Hide frequently asked questions' : 'View frequently asked questions'}
+              </span>
+              <ChevronDown
+                size={15}
+                className={`transition-transform duration-200 ${showFaq ? 'rotate-180' : ''}`}
+              />
+            </button>
+          </div>
+
+          <AnimatePresence>
+            {showFaq && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.25 }}
+                className="relative overflow-hidden"
+              >
+                <div className="mt-8 pt-6 border-t border-white/15 divide-y divide-white/10">
+                  {QUICK_FAQS.map((item, idx) => {
+                    const isOpen = openFaqIdx === idx
+                    return (
+                      <div key={item.q} className="py-4 first:pt-0 last:pb-0">
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                          className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+                        >
+                          <span className="text-sm font-medium text-white">{item.q}</span>
+                          <ChevronDown
+                            size={16}
+                            className={`text-[#c4a35a] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''
+                              }`}
+                          />
+                        </button>
+                        {isOpen && (
+                          <p className="mt-2 text-xs sm:text-sm text-greyon-sand/80 font-light leading-relaxed max-w-3xl">
+                            {item.a}
+                          </p>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </section>
     </main>
   )
 }

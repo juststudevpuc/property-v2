@@ -1,14 +1,20 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
-import { adminLogin } from '@/lib/api'
+import { adminLogin, getAdminToken } from '@/lib/api'
 
 export default function AdminLoginPage() {
   const navigate = useNavigate()
-  const [email, setEmail] = useState('admin@gmail.com')
-  const [password, setPassword] = useState('admin123')
+  const [email, setEmail] = useState(import.meta.env.DEV ? 'admin@gmail.com' : '')
+  const [password, setPassword] = useState(import.meta.env.DEV ? 'admin123' : '')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    if (getAdminToken()) {
+      navigate('/admin/projects', { replace: true })
+    }
+  }, [navigate])
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -17,7 +23,7 @@ export default function AdminLoginPage() {
 
     try {
       await adminLogin(email, password)
-      navigate('/admin')
+      navigate('/admin/projects')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid credentials.')
     } finally {

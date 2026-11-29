@@ -1,7 +1,18 @@
 import * as React from "react"
+import { useNavigate, Link } from "react-router-dom"
+import {
+  Building2,
+  ShieldCheck,
+  Newspaper,
+  Globe,
+  LogOut,
+  SlidersHorizontal,
+  Briefcase,
+  MessageSquareQuote,
+} from "lucide-react"
+
 
 import { NavMain } from "@/components/layout/adminLayout/components/nav-main"
-import { NavProjects } from "@/components/layout/adminLayout/components/nav-projects"
 import { NavSecondary } from "@/components/layout/adminLayout/components/nav-secondary"
 import { NavUser } from "@/components/layout/adminLayout/components/nav-user"
 import {
@@ -13,48 +24,69 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, LifeBuoyIcon, SendIcon, FrameIcon, PieChartIcon, MapIcon, TerminalIcon } from "lucide-react"
+import { getAdminUser, adminLogout, adminLogoutApi } from "@/lib/api"
 
-import {
-  LayoutDashboard,
-  Newspaper,
-  Globe,
-  ExternalLink,
-} from "lucide-react"
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const navigate = useNavigate()
+  const currentUser = getAdminUser()
 
-const data = {
-  user: {
-    name: "Tep Panhasak",
-    email: "admin@schneitecproperty.com",
+  const user = {
+    name: currentUser?.name || "Editorial Administrator",
+    email: currentUser?.email || "admin@schneitecproperty.com",
     avatar: "",
-  },
-  navMain: [
+  }
+
+  const handleSignOut = async () => {
+    try {
+      await adminLogoutApi()
+    } catch {
+      adminLogout()
+    }
+    navigate("/admin/login")
+  }
+
+  const navMain = [
     {
-      title: "Dashboard",
-      url: "/admin",
-      icon: <LayoutDashboard />,
+      title: "Projects & Residences",
+      url: "/admin/projects",
+      icon: <Building2 className="w-4 h-4" />,
+    },
+    {
+      title: "Services & Stewardship",
+      url: "/admin/services",
+      icon: <ShieldCheck className="w-4 h-4" />,
     },
     {
       title: "News & Dispatches",
       url: "/admin/news",
-      icon: <Newspaper />,
-    },
-  ],
-  navSecondary: [
-    {
-      title: "Public News Page",
-      url: "/news",
-      icon: <ExternalLink />,
+      icon: <Newspaper className="w-4 h-4" />,
     },
     {
-      title: "View Website",
+      title: "Career Management",
+      url: "/admin/career",
+      icon: <Briefcase className="w-4 h-4" />,
+    },
+    {
+      title: "Feedback Management",
+      url: "/admin/feedback",
+      icon: <MessageSquareQuote className="w-4 h-4" />,
+    },
+    {
+      title: "Setting",
+      url: "/admin/settings",
+      icon: <SlidersHorizontal className="w-4 h-4" />,
+    },
+    
+  ]
+
+  const navSecondary = [
+    {
+      title: "View Live Site",
       url: "/",
-      icon: <Globe />,
+      icon: <Globe className="w-4 h-4" />,
     },
-  ],
-  projects: [],
-}
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  ]
+
   return (
     <Sidebar
       className="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
@@ -63,25 +95,28 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<a href="#" />}>
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <TerminalIcon className="size-4" />
+            <SidebarMenuButton size="lg" render={<Link to="/admin/projects" />}>
+              <div className="flex aspect-square size-8 items-center justify-center rounded-none bg-[#18392f] text-[#c4a35a]">
+                <Building2 className="size-4" />
               </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">Acme Inc</span>
-                <span className="truncate text-xs">Enterprise</span>
+              <div className="grid flex-1 text-left text-xs leading-tight">
+                <span className="truncate font-serif tracking-wider font-medium text-stone-900">
+                  Schneitec Property
+                </span>
+                <span className="truncate text-[10px] uppercase tracking-widest text-[#c4a35a] font-light">
+                  Editorial CMS
+                </span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        <NavMain items={navMain} />
+        <NavSecondary items={navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={user} />
       </SidebarFooter>
     </Sidebar>
   )

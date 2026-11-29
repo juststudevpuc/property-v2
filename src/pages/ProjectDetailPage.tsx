@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -10,213 +10,14 @@ import {
   X,
   FileText,
 } from 'lucide-react'
-import { PROJECTS } from '@/data/projects'
+import { fetchPublicProjectDetail, submitProjectInquiry, type PublicProject } from '@/lib/api'
 import OdometerCounter from '@/components/ui/OdometerCounter'
-
-/* ─── House Type Interface ───────────────────────────────── */
-interface HouseTypeSpecs {
-  landArea: string
-  usableArea: string
-  bedroom: string
-  bathroom: string
-  powderRoom: string
-  parking: string
-}
-
-interface HouseType {
-  name: string
-  subtitle?: string
-  image: string
-  specs: HouseTypeSpecs
-  description?: string
-}
-
-/* ─── Mock Extensions for Editorial Luxury Layout ────────── */
-const MOCK_EXTENSIONS: Record<
-  string,
-  {
-    startingPrice: string
-    propertyType: string
-    conceptText: string[]
-    keyStats: { value: string; label: string }[]
-    houseTypes: HouseType[]
-    amenities: string[]
-    progressText: string
-    progressPercent: number
-  }
-> = {
-  'cira-residences': {
-    startingPrice: '125 MB*',
-    propertyType: 'Detached House',
-    conceptText: [
-      'Conceived as a sanctuary of understated grandeur, CIRA Residences redefines super luxury living in Bangkok. Monolithic stone forms and expansive glazed pavilions blur the boundaries between architectural mastery and verdant private landscape.',
-      'Each bespoke residence is thoughtfully calibrated to foster multi-generational intimacy while offering sovereign entertaining spaces. Crafted with artisanal Italian marble, acoustic insulated envelopes, and sovereign green courtyards for generations to cherish.',
-    ],
-    keyStats: [
-      { value: '9', label: 'Private Residences' },
-      { value: '101 - 156', label: 'Sq.wa Land Area' },
-      { value: '733 - 1,223', label: 'Sq.m Usable Area' },
-    ],
-    houseTypes: [
-      {
-        name: 'Serein',
-        subtitle: 'The Grand Estate',
-        image:
-          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85',
-        specs: {
-          landArea: '156.4 sq.wa',
-          usableArea: '1,223 sq.m.',
-          bedroom: '5 Bedrooms',
-          bathroom: '6 Bathrooms',
-          powderRoom: '2 Rooms',
-          parking: '6 Bays',
-        },
-      },
-      {
-        name: 'Elayne',
-        subtitle: 'The Signature Villa',
-        image:
-          'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85',
-        specs: {
-          landArea: '118.2 sq.wa',
-          usableArea: '895 sq.m.',
-          bedroom: '4 Bedrooms',
-          bathroom: '5 Bathrooms',
-          powderRoom: '1 Room',
-          parking: '4 Bays',
-        },
-      },
-      {
-        name: 'Azure',
-        subtitle: 'The Sky Villa',
-        image:
-          'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85',
-        specs: {
-          landArea: '108.5 sq.wa',
-          usableArea: '810 sq.m.',
-          bedroom: '4 Bedrooms',
-          bathroom: '5 Bathrooms',
-          powderRoom: '1 Room',
-          parking: '4 Bays',
-        },
-      },
-      {
-        name: 'Soleil',
-        subtitle: 'The Garden Villa',
-        image:
-          'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1800&q=85',
-        specs: {
-          landArea: '101.5 sq.wa',
-          usableArea: '733 sq.m.',
-          bedroom: '4 Bedrooms',
-          bathroom: '5 Bathrooms',
-          powderRoom: '1 Room',
-          parking: '4 Bays',
-        },
-      },
-    ],
-    amenities: [
-      'Private 15m Saltwater Lap Pool & Sun Deck',
-      'Subterranean Private Wine Cellar & Tasting Salon',
-      'Double-Volume Living Salon with 6.8m Ceiling',
-      'Custom Sub-Zero & Wolf Gourmet Show Kitchen',
-      'Private Passenger & Service Elevator',
-      'Rooftop Starlight Terrace & BBQ Pavillion',
-      'Private Wellness Studio & Steam Retreat',
-      'Smart Home Automation & Multi-Tier Biometric Security',
-    ],
-    progressText: 'Construction of the residence project is completed',
-    progressPercent: 100,
-  },
-}
-
-const DEFAULT_EDITORIAL_DATA = {
-  startingPrice: '125 MB*',
-  propertyType: 'Super Luxury Residence',
-  conceptText: [
-    'Conceived as a sanctuary of understated grandeur, each residence represents a harmonious fusion of monolithic architecture, natural lighting, and refined privacy.',
-    'Designed for generational legacy, the interiors prioritize grand entertaining volumes alongside secluded private retreats, crafted with artisanal materials and acoustic insulated envelopes.',
-  ],
-  keyStats: [
-    { value: '9', label: 'Private Residences' },
-    { value: '101 - 156', label: 'Sq.wa Land Area' },
-    { value: '733 - 1,223', label: 'Sq.m Usable Area' },
-  ],
-  houseTypes: [
-    {
-      name: 'Serein',
-      subtitle: 'The Grand Estate',
-      image:
-        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85',
-      specs: {
-        landArea: '156.4 sq.wa',
-        usableArea: '1,223 sq.m.',
-        bedroom: '5 Bedrooms',
-        bathroom: '6 Bathrooms',
-        powderRoom: '2 Rooms',
-        parking: '6 Bays',
-      },
-    },
-    {
-      name: 'Elayne',
-      subtitle: 'The Signature Villa',
-      image:
-        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85',
-      specs: {
-        landArea: '118.2 sq.wa',
-        usableArea: '895 sq.m.',
-        bedroom: '4 Bedrooms',
-        bathroom: '5 Bathrooms',
-        powderRoom: '1 Room',
-        parking: '4 Bays',
-      },
-    },
-    {
-      name: 'Azure',
-      subtitle: 'The Sky Villa',
-      image:
-        'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85',
-      specs: {
-        landArea: '108.5 sq.wa',
-        usableArea: '810 sq.m.',
-        bedroom: '4 Bedrooms',
-        bathroom: '5 Bathrooms',
-        powderRoom: '1 Room',
-        parking: '4 Bays',
-      },
-    },
-    {
-      name: 'Soleil',
-      subtitle: 'The Garden Villa',
-      image:
-        'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1800&q=85',
-      specs: {
-        landArea: '101.5 sq.wa',
-        usableArea: '733 sq.m.',
-        bedroom: '4 Bedrooms',
-        bathroom: '5 Bathrooms',
-        powderRoom: '1 Room',
-        parking: '4 Bays',
-      },
-    },
-  ],
-  amenities: [
-    'Private Saltwater Swimming Pool',
-    'Double-Volume Living Hall',
-    'Private Passenger Elevator',
-    'Custom Gourmet Kitchen',
-    'Rooftop BBQ & Starlight Terrace',
-    'Smart Home Automation',
-    '24/7 Multi-Tier Biometric Security',
-    'Private Landscaped Courtyard',
-  ],
-  progressText: 'Construction of the residence project is completed',
-  progressPercent: 100,
-}
 
 export default function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>()
-  const project = PROJECTS.find((p) => p.slug === slug)
+  const [project, setProject] = useState<PublicProject | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   const [activeHouseIndex, setActiveHouseIndex] = useState(0)
   const [activeAmenityIndex, setActiveAmenityIndex] = useState(0)
@@ -225,16 +26,64 @@ export default function ProjectDetailPage() {
   const [registerForm, setRegisterForm] = useState({ name: '', phone: '', email: '' })
   const [isRegistering, setIsRegistering] = useState(false)
   const [isRegistered, setIsRegistered] = useState(false)
+  const [registerError, setRegisterError] = useState<string | null>(null)
 
   // Brochure Modal State
   const [isBrochureOpen, setIsBrochureOpen] = useState(false)
   const [brochureEmail, setBrochureEmail] = useState('')
   const [isBrochureSent, setIsBrochureSent] = useState(false)
+  const [isBrochureSending, setIsBrochureSending] = useState(false)
+  const [brochureError, setBrochureError] = useState<string | null>(null)
 
   // Lightbox State
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
 
-  if (!project) {
+  useEffect(() => {
+    if (!slug) {
+      setLoading(false)
+      return
+    }
+
+    let isMounted = true
+    setLoading(true)
+    setError(null)
+
+    fetchPublicProjectDetail(slug)
+      .then((data) => {
+        if (!isMounted) return
+        setProject(data)
+        setActiveHouseIndex(0)
+        setActiveAmenityIndex(0)
+        setLoading(false)
+      })
+      .catch((err) => {
+        console.error('Failed to load project detail:', err)
+        if (!isMounted) return
+        setError('Residence could not be retrieved.')
+        setLoading(false)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [slug])
+
+  // Loading Skeleton State
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-greyon-cream text-greyon-ink pt-32 pb-20 select-none animate-pulse">
+        <div className="w-full h-[70vh] bg-stone-300" />
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-16 space-y-8">
+          <div className="h-8 w-1/3 bg-stone-200" />
+          <div className="h-4 w-2/3 bg-stone-200" />
+          <div className="h-4 w-1/2 bg-stone-200" />
+        </div>
+      </div>
+    )
+  }
+
+  // Not Found State
+  if (!project || error) {
     return (
       <div className="min-h-screen bg-greyon-cream text-greyon-ink flex items-center justify-center pt-32 pb-20 select-none">
         <div className="max-w-md text-center px-6">
@@ -259,94 +108,92 @@ export default function ProjectDetailPage() {
     )
   }
 
-  const mock = MOCK_EXTENSIONS[project.slug] || DEFAULT_EDITORIAL_DATA
-  const startingPrice = project.priceLabel || mock.startingPrice
-  const propertyType = mock.propertyType
-  const conceptText =
-    project.fullStory && project.fullStory.length >= 2
-      ? project.fullStory.slice(0, 2)
-      : mock.conceptText
-  const keyStats = mock.keyStats
-  const houseTypes = mock.houseTypes
-  const amenitiesList = [
-    {
-      name: 'Swimming Pool',
-      image:
-        'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1800&q=85',
-    },
-    {
-      name: 'BBQ Terrace',
-      image:
-        'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1800&q=85',
-    },
-    {
-      name: 'Elixir Lounge',
-      image:
-        'https://images.unsplash.com/photo-1544427920-c49ccfb85579?auto=format&fit=crop&w=1800&q=85',
-    },
-    {
-      name: 'Family Lounge',
-      image:
-        'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85',
-    },
-    {
-      name: 'Fitness Studio',
-      image:
-        'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1800&q=85',
-    },
-    {
-      name: 'Working Room',
-      image:
-        'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1800&q=85',
-    },
-    {
-      name: 'Grand Parlor',
-      image:
-        'https://images.unsplash.com/photo-160058515526-990dced4db0d?auto=format&fit=crop&w=1800&q=85',
-    },
-    {
-      name: 'Formal Dining Area',
-      image:
-        'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1800&q=85',
-    },
-  ]
-  const progressText = mock.progressText
-  const progressPercent = mock.progressPercent
+  const propertyType = project.category || 'Super Luxury Residence'
+  const startingPrice = project.startingPrice || '125 MB*'
+  const conceptParagraphs: string[] = Array.isArray(project.conceptText)
+    ? project.conceptText
+    : typeof (project as any).conceptText === 'string'
+      ? ((project as any).conceptText as string).split('\n\n').filter(Boolean)
+      : []
+  const keyStats = project.keyStats || []
+  const houseTypes = project.houseTypes || []
+  const amenitiesList = project.amenities || []
+  const galleryImages = (project.gallery || []).map((g) => g.url).filter(Boolean)
+  const activeGalleryImages = galleryImages.length > 0 ? galleryImages : [project.coverImage]
 
-  const currentHouse = houseTypes[activeHouseIndex] || houseTypes[0]
+  const currentHouse = houseTypes[activeHouseIndex] || houseTypes[0] || null
+  const currentAmenity = amenitiesList[activeAmenityIndex] || amenitiesList[0] || null
 
-  const specsList = [
-    { label: 'Land Area', value: currentHouse.specs.landArea },
-    { label: 'Usable Area', value: currentHouse.specs.usableArea },
-    { label: 'Bedroom', value: currentHouse.specs.bedroom },
-    { label: 'Bathroom', value: currentHouse.specs.bathroom },
-    { label: 'Powder Room', value: currentHouse.specs.powderRoom },
-    { label: 'Parking', value: currentHouse.specs.parking },
-  ]
+  const specsList = currentHouse
+    ? [
+        { label: 'Land Area', value: currentHouse.specs?.landArea || '—' },
+        { label: 'Usable Area', value: currentHouse.specs?.usableArea || '—' },
+        { label: 'Bedroom', value: currentHouse.specs?.bedroom || '—' },
+        { label: 'Bathroom', value: currentHouse.specs?.bathroom || '—' },
+        { label: 'Powder Room', value: currentHouse.specs?.powderRoom || '—' },
+        { label: 'Parking', value: currentHouse.specs?.parking || '—' },
+      ]
+    : []
 
-  const galleryImages = [
-    project.gallery?.[0] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85',
-    project.gallery?.[1] || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85',
-    project.gallery?.[2] || 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85',
-  ]
+  const progressText = project.progressText || 'Construction of the residence project is completed'
+  const progressPercent = project.progressPercent ?? 100
+  const auditLabel = project.auditLabel || 'Certified for Occupancy'
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!registerForm.email.trim()) return
     setIsRegistering(true)
-    setTimeout(() => {
-      setIsRegistering(false)
+    setRegisterError(null)
+
+    try {
+      await submitProjectInquiry({
+        name: registerForm.name.trim() || undefined,
+        phone: registerForm.phone.trim() || undefined,
+        email: registerForm.email.trim(),
+        project: project?.name,
+        slug: project?.slug || slug,
+        type: 'viewing',
+        message: `Requested private viewing schedule & dossier for ${project?.name || 'residence'}.`,
+      })
       setIsRegistered(true)
-    }, 600)
+    } catch (err) {
+      console.error('Failed to submit viewing inquiry:', err)
+      setRegisterError(
+        err instanceof Error ? err.message : 'Transmission failed. Please check your connection and retry.'
+      )
+    } finally {
+      setIsRegistering(false)
+    }
   }
 
-  const handleBrochureDownload = (e: React.FormEvent) => {
+  const handleBrochureDownload = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsBrochureSent(true)
-    setTimeout(() => {
-      setIsBrochureSent(false)
-      setIsBrochureOpen(false)
-      setBrochureEmail('')
-    }, 1800)
+    if (!brochureEmail.trim()) return
+    setIsBrochureSending(true)
+    setBrochureError(null)
+
+    try {
+      await submitProjectInquiry({
+        email: brochureEmail.trim(),
+        project: project?.name,
+        slug: project?.slug || slug,
+        type: 'brochure',
+        message: `Requested official confidential architectural catalog and layout dossier for ${project?.name || 'residence'}.`,
+      })
+      setIsBrochureSent(true)
+      setTimeout(() => {
+        setIsBrochureSent(false)
+        setIsBrochureOpen(false)
+        setBrochureEmail('')
+      }, 2400)
+    } catch (err) {
+      console.error('Failed to submit brochure inquiry:', err)
+      setBrochureError(
+        err instanceof Error ? err.message : 'Transmission failed. Please check your connection and retry.'
+      )
+    } finally {
+      setIsBrochureSending(false)
+    }
   }
 
   const scrollToRegister = () => {
@@ -362,7 +209,7 @@ export default function ProjectDetailPage() {
       {/* ── 1. Full-Bleed Editorial Hero ────────────────────────── */}
       <section className="relative w-full h-[92vh] min-h-[680px] overflow-hidden flex items-end bg-greyon-dark">
         <img
-          src={project.coverImage}
+          src={project.coverImage || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85'}
           alt={project.name}
           className="absolute inset-0 w-full h-full object-cover opacity-80"
           loading="eager"
@@ -388,7 +235,7 @@ export default function ProjectDetailPage() {
                 {project.name}
               </h1>
               <p className="font-body italic text-sm sm:text-base md:text-lg text-greyon-sand/85 font-light max-w-xl">
-                {project.tagline || 'Super Luxury Detached House'}
+                {project.tagline || 'Super Luxury Residence'}
               </p>
             </div>
 
@@ -424,147 +271,173 @@ export default function ProjectDetailPage() {
       </section>
 
       {/* ── 2. Spatial Philosophy & Direct Proportions ──────────── */}
-      <section className="py-24 md:py-36 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 border-b border-greyon-stone/40">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
-          <div className="lg:col-span-7">
-            <span className="font-display text-xs tracking-[0.3em] uppercase text-greyon-gold-deep block mb-3">
-              Spatial Philosophy
-            </span>
-            <div className="space-y-6 font-body text-base sm:text-lg text-greyon-ink/80 leading-relaxed font-light">
-              {conceptText.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
+      {(conceptParagraphs.length > 0 || keyStats.length > 0) && (
+        <section className="py-24 md:py-36 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
+            <div className="lg:col-span-7">
+              <span className="font-display text-xs tracking-[0.3em] uppercase text-greyon-gold-deep block mb-3">
+                Spatial Philosophy
+              </span>
+              <div className="space-y-6 font-body text-base sm:text-lg text-greyon-ink/80 leading-relaxed font-light">
+                {conceptParagraphs.length > 0 ? (
+                  conceptParagraphs.map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))
+                ) : (
+                  <p>
+                    Conceived as a sanctuary of understated grandeur, each residence represents a harmonious fusion of monolithic architecture, natural lighting, and refined privacy.
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
 
-          <div className="lg:col-span-5">
-            <div className="space-y-10 border-t lg:border-t-0 lg:border-l border-greyon-stone/40 pt-8 lg:pt-0 lg:pl-16">
-              {keyStats.map((stat, index) => (
-                <div key={index} className="flex flex-col">
-                  <span className="font-display text-4xl sm:text-5xl lg:text-6xl font-light text-greyon-ink tracking-tight leading-none mb-2">
-                    <OdometerCounter value={stat.value} />
-                  </span>
-                  <span className="font-display text-xs uppercase tracking-[0.25em] text-greyon-muted">
-                    {stat.label}
-                  </span>
+            {keyStats.length > 0 && (
+              <div className="lg:col-span-5">
+                <div className="space-y-10 border-t lg:border-t-0 lg:border-l border-greyon-stone/40 pt-8 lg:pt-0 lg:pl-16">
+                  {keyStats.map((stat, index) => (
+                    <div key={index} className="flex flex-col">
+                      <span className="font-display text-4xl sm:text-5xl lg:text-6xl font-light text-greyon-ink tracking-tight leading-none mb-2">
+                        <OdometerCounter value={stat.value} />
+                      </span>
+                      <span className="font-display text-xs uppercase tracking-[0.25em] text-greyon-muted">
+                        {stat.label}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ── 3. Typology Monograph (Sharp, Borderless Canvas) ─────── */}
-      <section className="w-full bg-greyon-cream py-24 md:py-32">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-          <div className="border-b border-greyon-stone/40 pb-8 mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <span className="font-display text-xs tracking-[0.3em] uppercase text-greyon-gold-deep block mb-2">
-                Configurations
-              </span>
-              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-greyon-ink">
-                Residence Typologies
-              </h2>
+      {houseTypes.length > 0 && currentHouse && (
+        <section className="w-full bg-greyon-cream py-24 md:py-[1%]">
+          <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+            <div className="border-b border-greyon-stone/40 pb-8 mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div>
+                <span className="font-display text-xs tracking-[0.3em] uppercase text-greyon-gold-deep block mb-2">
+                  Configurations
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-greyon-ink">
+                  Residence Typologies
+                </h2>
+              </div>
+
+              <nav className="flex flex-wrap items-center gap-8">
+                {houseTypes.map((type, idx) => {
+                  const isActive = activeHouseIndex === idx
+                  return (
+                    <button
+                      key={type.name + idx}
+                      type="button"
+                      onClick={() => setActiveHouseIndex(idx)}
+                      className={`font-display text-sm tracking-widest uppercase transition-all duration-300 pb-1 border-b cursor-pointer ${
+                        isActive
+                          ? 'text-greyon-ink border-greyon-primary font-medium'
+                          : 'text-greyon-muted border-transparent hover:text-greyon-ink'
+                      }`}
+                    >
+                      {type.name}
+                    </button>
+                  )
+                })}
+              </nav>
             </div>
 
-            <nav className="flex flex-wrap items-center gap-8">
-              {houseTypes.map((type, idx) => {
-                const isActive = activeHouseIndex === idx
-                return (
-                  <button
-                    key={type.name}
-                    type="button"
-                    onClick={() => setActiveHouseIndex(idx)}
-                    className={`font-display text-sm tracking-widest uppercase transition-all duration-300 pb-1 border-b cursor-pointer ${
-                      isActive
-                        ? 'text-greyon-ink border-greyon-primary font-medium'
-                        : 'text-greyon-muted border-transparent hover:text-greyon-ink'
-                    }`}
-                  >
-                    {type.name}
-                  </button>
-                )
-              })}
-            </nav>
-          </div>
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-greyon-sand rounded-none mb-12">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={activeHouseIndex}
+                  src={currentHouse.image || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85'}
+                  alt={currentHouse.name}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  className="w-full h-full object-cover"
+                  loading="eager"
+                />
+              </AnimatePresence>
+              <div className="absolute top-6 left-6 pointer-events-none">
+                <span className="font-display text-xs tracking-widest uppercase text-white bg-greyon-dark/70 px-4 py-2 backdrop-blur-sm">
+                  {currentHouse.subtitle || currentHouse.name}
+                </span>
+              </div>
+            </div>
 
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-greyon-sand rounded-none mb-12">
             <AnimatePresence mode="wait">
-              <motion.img
+              <motion.div
                 key={activeHouseIndex}
-                src={currentHouse.image}
-                alt={currentHouse.name}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full h-full object-cover"
-                loading="eager"
-              />
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.35 }}
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 border-t border-greyon-stone/40 pt-8"
+              >
+                {specsList.map((spec) => (
+                  <div key={spec.label} className="flex flex-col">
+                    <span className="font-display text-[11px] uppercase tracking-wider text-greyon-muted mb-1.5">
+                      {spec.label}
+                    </span>
+                    <span className="font-display text-sm sm:text-base font-light text-greyon-ink">
+                      {spec.value}
+                    </span>
+                  </div>
+                ))}
+              </motion.div>
             </AnimatePresence>
-            <div className="absolute top-6 left-6 pointer-events-none">
-              <span className="font-display text-xs tracking-widest uppercase text-white bg-greyon-dark/70 px-4 py-2 backdrop-blur-sm">
-                {currentHouse.subtitle || currentHouse.name}
-              </span>
-            </div>
           </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeHouseIndex}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.35 }}
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 border-t border-greyon-stone/40 pt-8"
-            >
-              {specsList.map((spec) => (
-                <div key={spec.label} className="flex flex-col">
-                  <span className="font-display text-[11px] uppercase tracking-wider text-greyon-muted mb-1.5">
-                    {spec.label}
-                  </span>
-                  <span className="font-display text-sm sm:text-base font-light text-greyon-ink">
-                    {spec.value}
-                  </span>
-                </div>
-              ))}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ── 4. Architectural Film & Gallery Lightbox ─────────────── */}
       <section className="relative w-full h-[65vh] md:h-[80vh] overflow-hidden bg-greyon-dark">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover opacity-60"
-        >
-          <source src="/Blueprint.mp4" type="video/mp4" />
-          <source src="/staying.mp4" type="video/mp4" />
-        </video>
+        {project.videoUrl ? (
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover opacity-60"
+          >
+            <source src={project.videoUrl} type="video/mp4" />
+          </video>
+        ) : (
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover opacity-60"
+          >
+            <source src="/Blueprint.mp4" type="video/mp4" />
+            <source src="/staying.mp4" type="video/mp4" />
+          </video>
+        )}
 
         <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark via-transparent to-transparent pointer-events-none" />
 
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10">
-          {galleryImages.map((imgUrl, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => setLightboxIndex(idx)}
-              className="w-24 h-16 md:w-32 md:h-20 overflow-hidden cursor-pointer rounded-none border border-white/30 hover:border-white transition-all opacity-80 hover:opacity-100"
-            >
-              <img
-                src={imgUrl}
-                alt="Gallery Perspective"
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </button>
-          ))}
-        </div>
+        {activeGalleryImages.length > 0 && (
+          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10">
+            {activeGalleryImages.slice(0, 5).map((imgUrl, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setLightboxIndex(idx)}
+                className="w-24 h-16 md:w-32 md:h-20 overflow-hidden cursor-pointer rounded-none border border-white/30 hover:border-white transition-all opacity-80 hover:opacity-100"
+              >
+                <img
+                  src={imgUrl}
+                  alt="Gallery Perspective"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Lightbox Modal */}
@@ -590,7 +463,7 @@ export default function ProjectDetailPage() {
               type="button"
               onClick={() =>
                 setLightboxIndex((prev) =>
-                  prev !== null ? (prev - 1 + galleryImages.length) % galleryImages.length : null
+                  prev !== null ? (prev - 1 + activeGalleryImages.length) % activeGalleryImages.length : null
                 )
               }
               className="absolute left-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white cursor-pointer transition-colors z-20"
@@ -603,7 +476,7 @@ export default function ProjectDetailPage() {
               type="button"
               onClick={() =>
                 setLightboxIndex((prev) =>
-                  prev !== null ? (prev + 1) % galleryImages.length : null
+                  prev !== null ? (prev + 1) % activeGalleryImages.length : null
                 )
               }
               className="absolute right-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white cursor-pointer transition-colors z-20"
@@ -614,7 +487,7 @@ export default function ProjectDetailPage() {
 
             <motion.img
               key={lightboxIndex}
-              src={galleryImages[lightboxIndex]}
+              src={activeGalleryImages[lightboxIndex]}
               alt="Architectural View"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -627,53 +500,55 @@ export default function ProjectDetailPage() {
       </AnimatePresence>
 
       {/* ── 5. Curated Amenities (Split Canvas) ───────────────────── */}
-      <section className="flex flex-col lg:flex-row w-full min-h-[680px] bg-greyon-cream border-t border-greyon-stone/40">
-        <div className="w-full lg:w-1/2 relative overflow-hidden h-[45vh] lg:h-auto bg-greyon-sand">
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={activeAmenityIndex}
-              src={amenitiesList[activeAmenityIndex].image}
-              alt={amenitiesList[activeAmenityIndex].name}
-              className="absolute inset-0 w-full h-full object-cover"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.5 }}
-            />
-          </AnimatePresence>
-        </div>
-
-        <div className="w-full lg:w-1/2 flex flex-col justify-between py-20 px-8 sm:px-12 lg:px-20">
-          <div>
-            <span className="font-display text-xs tracking-[0.3em] uppercase text-greyon-gold-deep block mb-3">
-              Hospitality Features
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-light text-greyon-ink tracking-tight mb-4">
-              Curated Amenities
-            </h2>
-            <p className="font-body text-xs sm:text-sm text-greyon-muted leading-relaxed font-light max-w-md mb-12">
-              Spaces tailored to preserve privacy, promote contemplative calm, and host sovereign gatherings.
-            </p>
+      {amenitiesList.length > 0 && currentAmenity && (
+        <section className="flex flex-col lg:flex-row w-full min-h-[680px] bg-greyon-cream border-t border-greyon-stone/40">
+          <div className="w-full lg:w-1/2 relative overflow-hidden h-[45vh] lg:h-auto bg-greyon-sand">
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={activeAmenityIndex}
+                src={currentAmenity.image || 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1800&q=85'}
+                alt={currentAmenity.name}
+                className="absolute inset-0 w-full h-full object-cover"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+              />
+            </AnimatePresence>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-1 w-full border-t border-greyon-stone/40 pt-4">
-            {amenitiesList.map((item, index) => (
-              <button
-                type="button"
-                key={item.name}
-                onClick={() => setActiveAmenityIndex(index)}
-                className={`w-full text-left py-3.5 border-b transition-colors cursor-pointer font-display text-xs tracking-wider uppercase ${
-                  index === activeAmenityIndex
-                    ? 'border-greyon-primary text-greyon-primary font-medium'
-                    : 'border-greyon-stone/30 text-greyon-muted hover:text-greyon-ink'
-                }`}
-              >
-                {item.name}
-              </button>
-            ))}
+          <div className="w-full lg:w-1/2 flex flex-col justify-between py-20 px-8 sm:px-12 lg:px-20">
+            <div>
+              <span className="font-display text-xs tracking-[0.3em] uppercase text-greyon-gold-deep block mb-3">
+                Hospitality Features
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-light text-greyon-ink tracking-tight mb-4">
+                Curated Amenities
+              </h2>
+              <p className="font-body text-xs sm:text-sm text-greyon-muted leading-relaxed font-light max-w-md mb-12">
+                Spaces tailored to preserve privacy, promote contemplative calm, and host sovereign gatherings.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-1 w-full border-t border-greyon-stone/40 pt-4">
+              {amenitiesList.map((item, index) => (
+                <button
+                  type="button"
+                  key={item.name + index}
+                  onClick={() => setActiveAmenityIndex(index)}
+                  className={`w-full text-left py-3.5 border-b transition-colors cursor-pointer font-display text-xs tracking-wider uppercase ${
+                    index === activeAmenityIndex
+                      ? 'border-greyon-primary text-greyon-primary font-medium'
+                      : 'border-greyon-stone/30 text-greyon-muted hover:text-greyon-ink'
+                  }`}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ── 6. Blueprint & Structural Integrity ─────────────────── */}
       <section className="w-full bg-greyon-dark py-28 md:py-36 text-greyon-sand">
@@ -725,7 +600,7 @@ export default function ProjectDetailPage() {
                 Structural Execution
               </h2>
               <p className="font-body text-xs sm:text-sm text-greyon-sand/80 leading-relaxed font-light mb-10">
-                {progressText || 'Construction of the residence project is completed'}
+                {progressText}
               </p>
 
               <div className="space-y-6">
@@ -734,7 +609,7 @@ export default function ProjectDetailPage() {
                     Completion Status
                   </span>
                   <span className="font-display text-2xl font-light text-white">
-                    {progressPercent ? `${progressPercent}%` : '100%'}
+                    {progressPercent}%
                   </span>
                 </div>
                 <div>
@@ -742,7 +617,7 @@ export default function ProjectDetailPage() {
                     Audit Verification
                   </span>
                   <span className="font-display text-sm text-greyon-gold">
-                    Certified for Occupancy
+                    {auditLabel}
                   </span>
                 </div>
               </div>
@@ -823,10 +698,16 @@ export default function ProjectDetailPage() {
                   />
                 </div>
 
+                {registerError && (
+                  <div className="p-3 bg-red-50/70 border border-red-300 text-xs text-red-700 rounded-none">
+                    {registerError}
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   disabled={isRegistering}
-                  className="px-10 py-4 bg-greyon-primary text-white font-display text-xs tracking-widest uppercase hover:bg-greyon-primary-hover transition-colors rounded-none cursor-pointer"
+                  className="px-10 py-4 bg-greyon-primary text-white font-display text-xs tracking-widest uppercase hover:bg-greyon-primary-hover transition-colors rounded-none cursor-pointer disabled:opacity-50"
                 >
                   {isRegistering ? 'Transmitting...' : 'Submit Inquiry'}
                 </button>
@@ -882,6 +763,12 @@ export default function ProjectDetailPage() {
                 </div>
               ) : (
                 <form onSubmit={handleBrochureDownload} className="space-y-6">
+                  {brochureError && (
+                    <div className="p-3 bg-red-50/70 border border-red-300 text-xs text-red-700 rounded-none">
+                      {brochureError}
+                    </div>
+                  )}
+
                   <div>
                     <label className="block font-display text-[10px] uppercase tracking-widest text-greyon-muted mb-2">
                       Delivery Email
@@ -898,10 +785,11 @@ export default function ProjectDetailPage() {
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 bg-greyon-primary text-white font-display text-xs tracking-widest uppercase hover:bg-greyon-primary-hover transition-colors rounded-none flex items-center justify-center gap-2 cursor-pointer"
+                    disabled={isBrochureSending}
+                    className="w-full py-3.5 bg-greyon-primary text-white font-display text-xs tracking-widest uppercase hover:bg-greyon-primary-hover transition-colors rounded-none flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     <Download size={13} />
-                    <span>Request Documentation</span>
+                    <span>{isBrochureSending ? 'Transmitting...' : 'Request Documentation'}</span>
                   </button>
                 </form>
               )}

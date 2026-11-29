@@ -11,7 +11,7 @@ export default function PromotionSection() {
 
   return (
     <section
-      className="w-full bg-greyon-cream py-20 md:py-28 "
+      className="w-full bg-greyon-cream py-20 md:py-12 "
       aria-label="Featured Residences Showcase"
     >
       <div className="container-large">

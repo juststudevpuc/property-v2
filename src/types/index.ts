@@ -59,6 +59,11 @@ export interface Offer {
   ctaLabel: string
 }
 
+export interface NewsSubImage {
+  url: string
+  caption: string
+}
+
 export interface NewsItem {
   id: string
   slug: string
@@ -66,11 +71,13 @@ export interface NewsItem {
   excerpt: string
   date: string        // display string e.g. "Oct 24, 2026"
   coverImage: string
+  imageCaption?: string
+  subImages?: NewsSubImage[]
   tag?: string
   category?: string
   readTime?: string
   author?: string
-  content?: string[]
+  content?: string[] | string
   quote?: string
   gallery?: string[]
 }

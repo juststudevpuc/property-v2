@@ -130,8 +130,8 @@ Defined in `src/App.tsx` with `createBrowserRouter`, all nested under
 | `/projects/:slug` | `ProjectDetailPage`  | Canonical detail route                 |
 | `/project/:slug`  | `ProjectDetailPage`  | Legacy/alias route — data uses this    |
 | `/services`       | `ServicesPage`       |                                        |
-| `/news`           | `NewsPage`           | Listing from `src/data/news.ts`        |
-| `/news/:slug`     | `NewsDetailPage`     |                                        |
+| `/news`           | `NewsPage`           | Dynamic archive via `fetchPublicNews`  |
+| `/news/:slug`     | `NewsDetailPage`     | Dynamic detail via `fetchPublicNewsDetail` |
 | `/contact`        | `ContactPage`        |                                        |
 | `/privacy-policy` | `PlaceholderPage`    | Stub — "coming soon"                   |
 | `*`               | → `/`                | Catch-all redirect                     |

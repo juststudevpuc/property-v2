@@ -2,48 +2,146 @@ import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Share2, Check } from 'lucide-react'
-import { NEWS_ITEMS } from '@/data/news'
+import { fetchPublicNews, fetchPublicNewsDetail } from '@/lib/api'
+import { parseEditorialContent, computeReadTime, cleanQuote } from '@/lib/newsParser'
+import type { NewsItem } from '@/types'
 
 export default function NewsDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const [copied, setCopied] = useState(false)
+  const [article, setArticle] = useState<NewsItem | null>(null)
+  const [allArticles, setAllArticles] = useState<NewsItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [notFound, setNotFound] = useState(false)
 
   // Scroll to top on slug change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [slug])
 
-  // Resolve current article
-  const currentIndex = useMemo(() => {
-    return NEWS_ITEMS.findIndex((n) => n.slug === slug || n.id === slug)
+  // Fetch live article via API
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadData() {
+      if (!slug) {
+        setNotFound(true)
+        setLoading(false)
+        return
+      }
+
+      setLoading(true)
+      setNotFound(false)
+
+      try {
+        const liveArticle = await fetchPublicNewsDetail(slug)
+        if (!isMounted) return
+
+        if (!liveArticle) {
+          setArticle(null)
+          setNotFound(true)
+          setLoading(false)
+          return
+        }
+
+        setArticle(liveArticle)
+        setNotFound(false)
+
+        // Attempt to fetch published archive for symmetric navigation and related dispatches
+        try {
+          const list = await fetchPublicNews()
+          if (isMounted) {
+            setAllArticles(list)
+          }
+        } catch {
+          if (isMounted) {
+            setAllArticles([liveArticle])
+          }
+        }
+      } catch (err) {
+        if (!isMounted) return
+        console.warn('Error fetching dispatch from archive:', err)
+        setArticle(null)
+        setNotFound(true)
+      } finally {
+        if (isMounted) setLoading(false)
+      }
+    }
+
+    loadData()
+    return () => {
+      isMounted = false
+    }
   }, [slug])
 
-  const safeIndex = currentIndex !== -1 ? currentIndex : 0
-  const article = NEWS_ITEMS[safeIndex] || NEWS_ITEMS[0]
+  // Symmetric previous / next article calculation
+  const currentIndex = useMemo(() => {
+    if (!article || allArticles.length === 0) return -1
+    return allArticles.findIndex((n) => n.slug === article.slug || n.id === article.id)
+  }, [article, allArticles])
 
-  // Symmetric previous / next article calculation (wraps around circularly)
-  const prevIndex = (safeIndex - 1 + NEWS_ITEMS.length) % NEWS_ITEMS.length
-  const nextIndex = (safeIndex + 1) % NEWS_ITEMS.length
-  const prevArticle = NEWS_ITEMS[prevIndex]
-  const nextArticle = NEWS_ITEMS[nextIndex]
+  const prevArticle = useMemo(() => {
+    if (allArticles.length <= 1 || currentIndex === -1) return null
+    const prevIndex = (currentIndex - 1 + allArticles.length) % allArticles.length
+    return allArticles[prevIndex]
+  }, [allArticles, currentIndex])
 
-  // Related dispatches: prioritize same category, fallback to others, exactly 3 items
+  const nextArticle = useMemo(() => {
+    if (allArticles.length <= 1 || currentIndex === -1) return null
+    const nextIndex = (currentIndex + 1) % allArticles.length
+    return allArticles[nextIndex]
+  }, [allArticles, currentIndex])
+
+  // Related dispatches: prioritize same category, fallback to others, up to 3 items
   const relatedArticles = useMemo(() => {
-    const others = NEWS_ITEMS.filter((n) => n.id !== article.id)
+    if (!article || allArticles.length <= 1) return []
+    const others = allArticles.filter(
+      (n) => n.id !== article.id && n.slug !== article.slug
+    )
     const sameCategory = others.filter(
-      (n) => n.category && article.category && n.category.toUpperCase() === article.category.toUpperCase()
+      (n) =>
+        n.category &&
+        article.category &&
+        n.category.toUpperCase() === article.category.toUpperCase()
     )
     const differentCategory = others.filter(
-      (n) => !article.category || !n.category || n.category.toUpperCase() !== article.category.toUpperCase()
+      (n) =>
+        !article.category ||
+        !n.category ||
+        n.category.toUpperCase() !== article.category.toUpperCase()
     )
     return [...sameCategory, ...differentCategory].slice(0, 3)
-  }, [article])
+  }, [article, allArticles])
 
-  const galleryImages = useMemo(() => {
-    if (article.gallery && article.gallery.length > 0) {
-      return article.gallery
+  // Filtered sub-images with non-empty URLs
+  const validSubImages = useMemo(() => {
+    if (article?.subImages && Array.isArray(article.subImages)) {
+      return article.subImages.filter(
+        (img) => img && typeof img.url === 'string' && img.url.trim().length > 0
+      )
     }
     return []
+  }, [article?.subImages])
+
+  // Extra gallery images (filtered to avoid empty strings)
+  const galleryImages = useMemo(() => {
+    if (article?.gallery && Array.isArray(article.gallery)) {
+      return article.gallery.filter(
+        (src) => typeof src === 'string' && src.trim().length > 0
+      )
+    }
+    return []
+  }, [article])
+
+  // Parsed editorial content blocks
+  const contentBlocks = useMemo(() => {
+    return parseEditorialContent(article?.content)
+  }, [article?.content])
+
+  // Auto-computed reading time
+  const readTimeDisplay = useMemo(() => {
+    if (!article) return '1 MIN READ'
+    return computeReadTime(article.content, article.excerpt)
   }, [article])
 
   const handleShare = async () => {
@@ -57,7 +155,7 @@ export default function NewsDetailPage() {
         // Fallback
       }
     }
-    if (navigator.share) {
+    if (navigator.share && article) {
       try {
         await navigator.share({
           title: article.title,
@@ -67,6 +165,44 @@ export default function NewsDetailPage() {
         // Dismissed share
       }
     }
+  }
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#faf8f6] text-stone-900 pt-32 sm:pt-40 pb-32 flex flex-col items-center justify-center select-none">
+        <div className="w-6 h-6 border-2 border-stone-300 border-t-stone-800 rounded-none animate-spin" />
+        <span className="text-[11px] uppercase tracking-[0.25em] text-stone-500 mt-4 font-medium">
+          Loading Dispatch...
+        </span>
+      </div>
+    )
+  }
+
+  // Clean 404 / Dispatch Not Found state
+  if (notFound || !article) {
+    return (
+      <div className="min-h-screen bg-[#faf8f6] text-stone-900 pt-32 sm:pt-40 pb-32 select-none">
+        <div className="max-w-3xl mx-auto px-6 sm:px-10 text-center py-24 border-y border-stone-200/80">
+          <p className="text-[11px] uppercase tracking-[0.28em] text-[#c4a35a] font-medium mb-3">
+            ARCHIVE NOTICE
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-light text-stone-900 mb-4">
+            Dispatch Not Found
+          </h1>
+          <p className="text-sm font-light text-stone-600 max-w-md mx-auto mb-8 leading-relaxed">
+            The requested publication does not exist, has been withdrawn from circulation, or is currently unpublished.
+          </p>
+          <Link
+            to="/news"
+            className="inline-flex items-center gap-2 rounded-none bg-stone-900 px-6 py-3 text-xs uppercase font-medium text-white hover:bg-[#18392f] transition-colors tracking-widest shadow-none"
+          >
+            <ArrowLeft size={13} />
+            <span>Return to Dispatches</span>
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -92,9 +228,9 @@ export default function NewsDetailPage() {
 
         {/* Centered Title Block */}
         <div className="w-full text-center">
-          {/* Eyebrow */}
+          {/* Eyebrow with auto-computed read time */}
           <p className="text-[11px] uppercase tracking-[0.28em] text-[#c4a35a] font-medium mb-4">
-            {(article.category || 'DISPATCH').toUpperCase()} · {article.date} · {article.readTime || '4 min read'}
+            {(article.category || 'DISPATCH').toUpperCase()} · {article.date || 'EDITORIAL'} · {readTimeDisplay}
           </p>
 
           {/* Headline */}
@@ -103,9 +239,11 @@ export default function NewsDetailPage() {
           </h1>
 
           {/* Lead Excerpt */}
-          <p className="text-base sm:text-lg font-light text-stone-600 leading-relaxed mt-5 max-w-3xl mx-auto">
-            {article.excerpt}
-          </p>
+          {article.excerpt && (
+            <p className="text-base sm:text-lg font-light text-stone-600 leading-relaxed mt-5 max-w-3xl mx-auto">
+              {article.excerpt}
+            </p>
+          )}
         </div>
 
         {/* Symmetric Metadata Strip: flush with left/right edges */}
@@ -151,70 +289,129 @@ export default function NewsDetailPage() {
       </header>
 
       {/* ── 2. Full-Width Symmetric Cover Frame ────────────────────── */}
-      <section className="max-w-5xl mx-auto px-6 sm:px-10 lg:px-16 my-10 md:my-14">
-        <div className="relative aspect-[16/9] md:aspect-[21/9] w-full overflow-hidden bg-stone-200 rounded-none border border-stone-300/60 shadow-none">
-          <img
-            src={article.coverImage}
-            alt={article.title}
-            className="w-full h-full object-cover object-center"
-            loading="eager"
-            fetchPriority="high"
-          />
-        </div>
-        <p className="text-xs text-stone-500 text-center mt-3.5 tracking-wide italic">
-          Architectural Monograph &amp; Photographic Study · {article.tag || 'Bangkok Metropolis'}
-        </p>
-      </section>
+      {article.coverImage && (
+        <section className="max-w-5xl mx-auto px-6 sm:px-10 lg:px-16 my-10 md:my-14">
+          <div className="relative aspect-[16/9] md:aspect-[21/9] w-full overflow-hidden bg-stone-200 rounded-none border border-stone-300/60 shadow-none">
+            <img
+              src={article.coverImage}
+              alt={article.title}
+              className="w-full h-full object-cover object-center"
+              loading="eager"
+              fetchPriority="high"
+            />
+          </div>
+          <p className="text-xs text-stone-500 text-center mt-3.5 tracking-wide italic">
+            {article.imageCaption?.trim()
+              ? article.imageCaption.trim()
+              : `Architectural Monograph & Photographic Study · ${article.tag || 'Bangkok Metropolis'}`}
+          </p>
+        </section>
+      )}
 
       {/* ── 3. Balanced Article Body & Symmetric Pull-Quotes ────────── */}
       <article className="max-w-5xl mx-auto px-6 sm:px-10 lg:px-16 my-10 md:my-14">
-        {article.content && article.content.length > 0 ? (
+        {contentBlocks.length > 0 ? (
           <div className="w-full text-base sm:text-[17px] font-light leading-[1.85] text-stone-700 space-y-6">
-            {/* Paragraph 1 */}
-            <p dangerouslySetInnerHTML={{ __html: article.content[0] }} />
+            {contentBlocks.map((block, idx) => {
+              if (block.type === 'quote') {
+                return (
+                  <blockquote
+                    key={idx}
+                    className="w-full border-y border-stone-300/80 py-8 my-10 px-6 text-center font-serif text-xl sm:text-2xl font-light italic text-stone-900 leading-relaxed"
+                  >
+                    “{cleanQuote(block.text)}”
+                  </blockquote>
+                )
+              }
 
-            {/* Paragraph 2 if present */}
-            {article.content.length > 1 && (
-              <p dangerouslySetInnerHTML={{ __html: article.content[1] }} />
-            )}
+              return (
+                <div key={idx} className="space-y-6">
+                  <p
+                    className="leading-[1.85]"
+                    dangerouslySetInnerHTML={{ __html: block.text }}
+                  />
 
-            {/* Pull-Quote Block: spans exact width of head image with horizontal hairlines */}
-            {article.quote && (
-              <blockquote className="w-full border-y border-stone-300/80 py-8 my-12 px-6 text-center font-serif text-xl sm:text-2xl font-light italic text-stone-900 leading-relaxed">
-                “{article.quote}”
+                  {/* Secondary 2-column image gallery after the first standard paragraph if subImages exist */}
+                  {idx === 0 && validSubImages.length > 0 && (
+                    <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6 my-12">
+                      {validSubImages.map((sub, sIdx) => (
+                        <div key={sIdx} className="space-y-2">
+                          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-none bg-stone-200 border border-stone-300/60 shadow-none">
+                            <img
+                              src={sub.url}
+                              alt={sub.caption || `${article.title} - visual study ${sIdx + 1}`}
+                              className="w-full h-full object-cover transition-transform duration-700 ease-out hover:scale-105"
+                              loading="lazy"
+                            />
+                          </div>
+                          {sub.caption && (
+                            <p className="text-xs text-stone-500 text-center font-light italic leading-relaxed">
+                              {sub.caption}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Fallback to legacy galleryImages if no subImages provided */}
+                  {idx === 0 && validSubImages.length === 0 && galleryImages.length > 0 && (
+                    <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6 my-12">
+                      {galleryImages.slice(0, 4).map((src, gIdx) => (
+                        <div
+                          key={gIdx}
+                          className="relative aspect-[4/3] w-full overflow-hidden rounded-none bg-stone-200 border border-stone-300/60 shadow-none"
+                        >
+                          <img
+                            src={src}
+                            alt={`${article.title} - visual study ${gIdx + 1}`}
+                            className="w-full h-full object-cover transition-transform duration-700 ease-out hover:scale-105"
+                            loading="lazy"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+
+            {/* Legacy quote fallback if article.quote exists and no pull-quote was parsed in content */}
+            {article.quote && !contentBlocks.some((b) => b.type === 'quote') && (
+              <blockquote className="w-full border-y border-stone-300/80 py-8 my-10 px-6 text-center font-serif text-xl sm:text-2xl font-light italic text-stone-900 leading-relaxed">
+                “{cleanQuote(article.quote)}”
               </blockquote>
             )}
-
-            {/* Secondary 2-Column Image Gallery: outer edges flush with head image */}
-            {galleryImages.length > 0 && (
+          </div>
+        ) : (
+          <div className="w-full text-base sm:text-[17px] font-light leading-[1.85] text-stone-700 space-y-6">
+            {article.excerpt && (
+              <p className="leading-[1.85]">{article.excerpt}</p>
+            )}
+            {validSubImages.length > 0 && (
               <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6 my-12">
-                {galleryImages.slice(0, 4).map((src, idx) => (
-                  <div
-                    key={idx}
-                    className="relative aspect-[4/3] w-full overflow-hidden rounded-none bg-stone-200 border border-stone-300/60 shadow-none"
-                  >
-                    <img
-                      src={src}
-                      alt={`${article.title} - visual study ${idx + 1}`}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out hover:scale-105"
-                      loading="lazy"
-                    />
+                {validSubImages.map((sub, sIdx) => (
+                  <div key={sIdx} className="space-y-2">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-none bg-stone-200 border border-stone-300/60 shadow-none">
+                      <img
+                        src={sub.url}
+                        alt={sub.caption || `${article.title} - visual study ${sIdx + 1}`}
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out hover:scale-105"
+                        loading="lazy"
+                      />
+                    </div>
+                    {sub.caption && (
+                      <p className="text-xs text-stone-500 text-center font-light italic leading-relaxed">
+                        {sub.caption}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
             )}
-
-            {/* Remaining Paragraphs */}
-            {article.content.slice(2).map((para, idx) => (
-              <p key={idx} dangerouslySetInnerHTML={{ __html: para }} />
-            ))}
-          </div>
-        ) : (
-          <div className="w-full text-base sm:text-[17px] font-light leading-[1.85] text-stone-700 space-y-6">
-            <p>{article.excerpt}</p>
             {article.quote && (
-              <blockquote className="w-full border-y border-stone-300/80 py-8 my-12 px-6 text-center font-serif text-xl sm:text-2xl font-light italic text-stone-900 leading-relaxed">
-                “{article.quote}”
+              <blockquote className="w-full border-y border-stone-300/80 py-8 my-10 px-6 text-center font-serif text-xl sm:text-2xl font-light italic text-stone-900 leading-relaxed">
+                “{cleanQuote(article.quote)}”
               </blockquote>
             )}
           </div>
@@ -232,83 +429,95 @@ export default function NewsDetailPage() {
       </article>
 
       {/* ── 4. Symmetric Prev / Next Dispatch Bar ──────────────────── */}
-      <section className="max-w-5xl mx-auto px-6 sm:px-10 lg:px-16 my-10 md:my-14">
-        <div className="w-full border-y border-stone-200/80 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-stone-200/80 bg-stone-50/40">
-          {/* Left cell: Previous Dispatch */}
-          <Link
-            to={`/news/${prevArticle.slug || prevArticle.id}`}
-            className="p-6 sm:p-8 text-left group block hover:bg-stone-100/70 transition-colors focus:outline-none"
-          >
-            <span className="text-[10px] uppercase tracking-[0.25em] text-stone-400 group-hover:text-[#c4a35a] transition-colors flex items-center gap-1.5 mb-2 font-medium">
-              <ArrowLeft size={12} className="transition-transform duration-300 group-hover:-translate-x-1" />
-              PREVIOUS DISPATCH
-            </span>
-            <h4 className="font-serif text-base sm:text-lg font-light text-stone-900 line-clamp-2 leading-snug group-hover:text-stone-700 transition-colors">
-              {prevArticle.title}
-            </h4>
-          </Link>
+      {prevArticle && nextArticle && (
+        <section className="max-w-5xl mx-auto px-6 sm:px-10 lg:px-16 my-10 md:my-14">
+          <div className="w-full border-y border-stone-200/80 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-stone-200/80 bg-stone-50/40">
+            {/* Left cell: Previous Dispatch */}
+            <Link
+              to={`/news/${prevArticle.slug || prevArticle.id}`}
+              className="p-6 sm:p-8 text-left group block hover:bg-stone-100/70 transition-colors focus:outline-none"
+            >
+              <span className="text-[10px] uppercase tracking-[0.25em] text-stone-400 group-hover:text-[#c4a35a] transition-colors flex items-center gap-1.5 mb-2 font-medium">
+                <ArrowLeft size={12} className="transition-transform duration-300 group-hover:-translate-x-1" />
+                PREVIOUS DISPATCH
+              </span>
+              <h4 className="font-serif text-base sm:text-lg font-light text-stone-900 line-clamp-2 leading-snug group-hover:text-stone-700 transition-colors">
+                {prevArticle.title}
+              </h4>
+            </Link>
 
-          {/* Right cell: Next Dispatch */}
-          <Link
-            to={`/news/${nextArticle.slug || nextArticle.id}`}
-            className="p-6 sm:p-8 text-right group block hover:bg-stone-100/70 transition-colors focus:outline-none"
-          >
-            <span className="text-[10px] uppercase tracking-[0.25em] text-stone-400 group-hover:text-[#c4a35a] transition-colors flex items-center justify-end gap-1.5 mb-2 font-medium">
-              NEXT DISPATCH
-              <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-1" />
-            </span>
-            <h4 className="font-serif text-base sm:text-lg font-light text-stone-900 line-clamp-2 leading-snug group-hover:text-stone-700 transition-colors">
-              {nextArticle.title}
-            </h4>
-          </Link>
-        </div>
-      </section>
+            {/* Right cell: Next Dispatch */}
+            <Link
+              to={`/news/${nextArticle.slug || nextArticle.id}`}
+              className="p-6 sm:p-8 text-right group block hover:bg-stone-100/70 transition-colors focus:outline-none"
+            >
+              <span className="text-[10px] uppercase tracking-[0.25em] text-stone-400 group-hover:text-[#c4a35a] transition-colors flex items-center justify-end gap-1.5 mb-2 font-medium">
+                NEXT DISPATCH
+                <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-1" />
+              </span>
+              <h4 className="font-serif text-base sm:text-lg font-light text-stone-900 line-clamp-2 leading-snug group-hover:text-stone-700 transition-colors">
+                {nextArticle.title}
+              </h4>
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* ── 5. Related Dispatches Section ──────────────────────────── */}
-      <section className="max-w-5xl mx-auto px-6 sm:px-10 lg:px-16 mt-10 md:mt-14">
-        <div className="text-center mb-10 md:mb-12">
-          <span className="text-[11px] uppercase tracking-[0.28em] text-[#c4a35a] font-medium block mb-2">
-            CURATED ARCHIVE
-          </span>
-          <h3 className="font-serif text-2xl sm:text-3xl font-light text-stone-900">
-            Related Dispatches
-          </h3>
-        </div>
+      {relatedArticles.length > 0 && (
+        <section className="max-w-5xl mx-auto px-6 sm:px-10 lg:px-16 mt-10 md:mt-14">
+          <div className="text-center mb-10 md:mb-12">
+            <span className="text-[11px] uppercase tracking-[0.28em] text-[#c4a35a] font-medium block mb-2">
+              CURATED ARCHIVE
+            </span>
+            <h3 className="font-serif text-2xl sm:text-3xl font-light text-stone-900">
+              Related Dispatches
+            </h3>
+          </div>
 
-        <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-8">
-          {relatedArticles.map((rel) => (
-            <Link
-              key={rel.id}
-              to={`/news/${rel.slug || rel.id}`}
-              className="group flex flex-col focus:outline-none"
-            >
-              <div className="relative aspect-[16/11] w-full overflow-hidden bg-stone-200 rounded-none border border-stone-300/60 shadow-none">
-                <img
-                  src={rel.coverImage}
-                  alt={rel.title}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  loading="lazy"
-                />
-              </div>
-              <div className="mt-5 flex flex-col flex-1">
-                <span className="text-[10px] uppercase tracking-[0.22em] text-[#c4a35a] font-medium mb-1.5">
-                  {(rel.category || 'DISPATCH').toUpperCase()} · {rel.date}
-                </span>
-                <h4 className="font-serif text-base sm:text-lg font-light text-stone-900 leading-snug line-clamp-2 group-hover:text-stone-600 transition-colors">
-                  {rel.title}
-                </h4>
-                <p className="text-xs font-light text-stone-600 line-clamp-2 mt-2 leading-relaxed">
-                  {rel.excerpt}
-                </p>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.2em] uppercase text-stone-900 mt-4 group-hover:text-[#c4a35a] transition-colors">
-                  READ DISPATCH
-                  <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+          <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-8">
+            {relatedArticles.map((rel) => (
+              <Link
+                key={rel.id}
+                to={`/news/${rel.slug || rel.id}`}
+                className="group flex flex-col focus:outline-none"
+              >
+                <div className="relative aspect-[16/11] w-full overflow-hidden bg-stone-200 rounded-none border border-stone-300/60 shadow-none">
+                  {rel.coverImage ? (
+                    <img
+                      src={rel.coverImage}
+                      alt={rel.title}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-stone-400 text-xs uppercase tracking-widest font-mono">
+                      NO VISUAL
+                    </div>
+                  )}
+                </div>
+                <div className="mt-5 flex flex-col flex-1">
+                  <span className="text-[10px] uppercase tracking-[0.22em] text-[#c4a35a] font-medium mb-1.5">
+                    {(rel.category || 'DISPATCH').toUpperCase()} · {rel.date}
+                  </span>
+                  <h4 className="font-serif text-base sm:text-lg font-light text-stone-900 leading-snug line-clamp-2 group-hover:text-stone-600 transition-colors">
+                    {rel.title}
+                  </h4>
+                  {rel.excerpt && (
+                    <p className="text-xs font-light text-stone-600 line-clamp-2 mt-2 leading-relaxed">
+                      {rel.excerpt}
+                    </p>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.2em] uppercase text-stone-900 mt-4 group-hover:text-[#c4a35a] transition-colors">
+                    READ DISPATCH
+                    <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </motion.main>
   )
 }

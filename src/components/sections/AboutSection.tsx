@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 export default function AboutSection() {
   return (
     <section
-      className="relative bg-greyon-cream py-10 md:py-20 overflow-hidden "
+      className="relative bg-greyon-cream py-10 md:py-8 overflow-hidden "
       aria-label="About Schneitec Property"
     >
       <div className="container-large relative z-10">

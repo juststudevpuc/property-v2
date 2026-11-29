@@ -230,7 +230,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── 2. Core Architectural Values ───────────────────────── */}
-      <section className="py-28 md:py-36 border-b border-greyon-stone/40">
+      <section className="py-28 md:py-18 ">
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
           {/* Section Header */}
           <div className="max-w-xl mb-20">
@@ -271,9 +271,9 @@ export default function AboutPage() {
       </section>
 
       {/* ── 3. Chronological Heritage / Milestones ─────────────── */}
-      <section className="py-28 md:py-36 bg-greyon-sand/40">
+      <section className="py-28 md:py-2 ">
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 pb-6 border-b border-greyon-stone/40">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 pb-6 ">
             <div>
               <span className="font-display text-xs tracking-[0.25em] uppercase text-greyon-gold-deep">
                 Monograph Archive

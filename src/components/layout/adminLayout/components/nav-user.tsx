@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom"
+import { adminLogout, adminLogoutApi } from "@/lib/api"
 import {
   Avatar,
   AvatarFallback,
@@ -30,6 +32,17 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    try {
+      await adminLogoutApi()
+    } catch {
+      adminLogout()
+    }
+    navigate('/admin/login')
+  }
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -73,7 +86,7 @@ export function NavUser({
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
+            {/* <DropdownMenuGroup>
               <DropdownMenuItem>
                 <SparklesIcon
                 />
@@ -97,12 +110,11 @@ export function NavUser({
                 />
                 Notifications
               </DropdownMenuItem>
-            </DropdownMenuGroup>
+            </DropdownMenuGroup> */}
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <LogOutIcon
-                />
+              <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600 focus:text-red-700">
+                <LogOutIcon />
                 Log out
               </DropdownMenuItem>
             </DropdownMenuGroup>
