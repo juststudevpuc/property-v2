@@ -21,7 +21,7 @@ if (import.meta.env.PROD && !rawApiBaseUrl) {
 const API_BASE_URL = (rawApiBaseUrl || 'http://127.0.0.1:8000/api/v1').replace(/\/+$/, '')
 
 const TOKEN_KEY = 'greyon_admin_token'
-const USER_KEY = 'greyon_admin_us_user'
+const USER_KEY = 'greyon_admin_user'
 
 export interface AdminUser {
   id: number
@@ -131,11 +131,24 @@ export async function adminFetch<T>(
   })
 
   if (response.status === 401) {
-    adminLogout()
-    if (!window.location.pathname.startsWith('/admin/login')) {
-      window.location.href = '/admin/login'
+    const json = await response.json().catch(() => ({}))
+    const isLoginRequest = normalizedPath === '/admin/login'
+
+    if (!isLoginRequest) {
+      adminLogout()
+      if (!window.location.pathname.startsWith('/admin/login')) {
+        window.location.href = '/admin/login'
+      }
     }
-    throw new ApiError('Session expired. Please sign in again.', 401)
+
+    throw new ApiError(
+      json.message ||
+      (isLoginRequest
+        ? 'Invalid email or password.'
+        : 'Session expired. Please sign in again.'),
+      401,
+      json.errors
+    )
   }
 
   const json = await response.json().catch(() => ({}))
@@ -248,11 +261,11 @@ function sanitizeNewsPayload(payload: NewsArticlePayload): NewsArticlePayload {
     image_caption: payload.image_caption?.trim() ? payload.image_caption.trim() : null,
     sub_images: Array.isArray(payload.sub_images)
       ? payload.sub_images
-          .filter((item) => item && typeof item.url === 'string' && item.url.trim())
-          .map((item) => ({
-            url: item.url.trim(),
-            caption: typeof item.caption === 'string' ? item.caption.trim() : '',
-          }))
+        .filter((item) => item && typeof item.url === 'string' && item.url.trim())
+        .map((item) => ({
+          url: item.url.trim(),
+          caption: typeof item.caption === 'string' ? item.caption.trim() : '',
+        }))
       : [],
     date_string: payload.date_string?.trim() ? payload.date_string.trim() : null,
     is_published: Boolean(payload.is_published),
@@ -305,11 +318,11 @@ export async function updateAdminNews(
   if ('sub_images' in clean) {
     clean.sub_images = Array.isArray(clean.sub_images)
       ? (clean.sub_images as NewsSubImage[])
-          .filter((item) => item && typeof item.url === 'string' && item.url.trim())
-          .map((item) => ({
-            url: item.url.trim(),
-            caption: typeof item.caption === 'string' ? item.caption.trim() : '',
-          }))
+        .filter((item) => item && typeof item.url === 'string' && item.url.trim())
+        .map((item) => ({
+          url: item.url.trim(),
+          caption: typeof item.caption === 'string' ? item.caption.trim() : '',
+        }))
       : []
   }
   if ('excerpt' in clean) {
@@ -592,41 +605,41 @@ export function sanitizeProjectPayload(payload: ProjectPayload): ProjectPayload 
     design_approach: payload.design_approach?.trim() ? payload.design_approach.trim() : null,
     key_stats: Array.isArray(payload.key_stats)
       ? payload.key_stats
-          .filter((s) => s && (s.value?.trim() || s.label?.trim()))
-          .map((s) => ({ value: s.value?.trim() || '', label: s.label?.trim() || '' }))
+        .filter((s) => s && (s.value?.trim() || s.label?.trim()))
+        .map((s) => ({ value: s.value?.trim() || '', label: s.label?.trim() || '' }))
       : [],
     house_types: Array.isArray(payload.house_types)
       ? payload.house_types
-          .filter((h) => h && h.name?.trim())
-          .map((h) => ({
-            name: h.name.trim(),
-            subtitle: h.subtitle?.trim() || '',
-            image: h.image?.trim() || '',
-            specs: {
-              landArea: h.specs?.landArea?.trim() || '',
-              usableArea: h.specs?.usableArea?.trim() || '',
-              bedroom: h.specs?.bedroom?.trim() || '',
-              bathroom: h.specs?.bathroom?.trim() || '',
-              powderRoom: h.specs?.powderRoom?.trim() || '',
-              parking: h.specs?.parking?.trim() || '',
-            },
-          }))
+        .filter((h) => h && h.name?.trim())
+        .map((h) => ({
+          name: h.name.trim(),
+          subtitle: h.subtitle?.trim() || '',
+          image: h.image?.trim() || '',
+          specs: {
+            landArea: h.specs?.landArea?.trim() || '',
+            usableArea: h.specs?.usableArea?.trim() || '',
+            bedroom: h.specs?.bedroom?.trim() || '',
+            bathroom: h.specs?.bathroom?.trim() || '',
+            powderRoom: h.specs?.powderRoom?.trim() || '',
+            parking: h.specs?.parking?.trim() || '',
+          },
+        }))
       : [],
     amenities: Array.isArray(payload.amenities)
       ? payload.amenities
-          .filter((a) => a && a.name?.trim())
-          .map((a) => ({
-            name: a.name.trim(),
-            image: a.image?.trim() || '',
-          }))
+        .filter((a) => a && a.name?.trim())
+        .map((a) => ({
+          name: a.name.trim(),
+          image: a.image?.trim() || '',
+        }))
       : [],
     gallery_images: Array.isArray(payload.gallery_images)
       ? payload.gallery_images
-          .filter((g) => g && g.url?.trim())
-          .map((g) => ({
-            url: g.url.trim(),
-            caption: g.caption?.trim() || '',
-          }))
+        .filter((g) => g && g.url?.trim())
+        .map((g) => ({
+          url: g.url.trim(),
+          caption: g.caption?.trim() || '',
+        }))
       : [],
     progress_text: payload.progress_text?.trim() ? payload.progress_text.trim() : null,
     progress_percent:
@@ -677,38 +690,38 @@ export function normalizeAdminProject(raw: any): AdminProject {
         : null,
     key_stats: Array.isArray(rawKeyStats)
       ? rawKeyStats.map((s: any) => ({
-          value: String(s?.value ?? ''),
-          label: String(s?.label ?? ''),
-        }))
+        value: String(s?.value ?? ''),
+        label: String(s?.label ?? ''),
+      }))
       : [],
     house_types: Array.isArray(rawHouseTypes)
       ? rawHouseTypes.map((h: any) => ({
-          name: String(h?.name ?? ''),
-          subtitle: String(h?.subtitle ?? ''),
-          image: String(h?.image ?? ''),
-          specs: {
-            landArea: String(h?.specs?.landArea ?? ''),
-            usableArea: String(h?.specs?.usableArea ?? ''),
-            bedroom: String(h?.specs?.bedroom ?? ''),
-            bathroom: String(h?.specs?.bathroom ?? ''),
-            powderRoom: String(h?.specs?.powderRoom ?? ''),
-            parking: String(h?.specs?.parking ?? ''),
-          },
-        }))
+        name: String(h?.name ?? ''),
+        subtitle: String(h?.subtitle ?? ''),
+        image: String(h?.image ?? ''),
+        specs: {
+          landArea: String(h?.specs?.landArea ?? ''),
+          usableArea: String(h?.specs?.usableArea ?? ''),
+          bedroom: String(h?.specs?.bedroom ?? ''),
+          bathroom: String(h?.specs?.bathroom ?? ''),
+          powderRoom: String(h?.specs?.powderRoom ?? ''),
+          parking: String(h?.specs?.parking ?? ''),
+        },
+      }))
       : [],
     amenities: Array.isArray(rawAmenities)
       ? rawAmenities.map((a: any) =>
-          typeof a === 'string'
-            ? { name: a, image: '' }
-            : { name: String(a?.name ?? ''), image: String(a?.image ?? '') }
-        )
+        typeof a === 'string'
+          ? { name: a, image: '' }
+          : { name: String(a?.name ?? ''), image: String(a?.image ?? '') }
+      )
       : [],
     gallery_images: Array.isArray(rawGallery)
       ? rawGallery.map((g: any) =>
-          typeof g === 'string'
-            ? { url: g, caption: '' }
-            : { url: String(g?.url ?? ''), caption: String(g?.caption ?? '') }
-        )
+        typeof g === 'string'
+          ? { url: g, caption: '' }
+          : { url: String(g?.url ?? ''), caption: String(g?.caption ?? '') }
+      )
       : [],
     progress_text:
       raw?.progress_text ?? raw?.progressText
@@ -781,7 +794,12 @@ export async function updateAdminProject(
   id: number,
   payload: Partial<ProjectPayload>
 ): Promise<AdminProject> {
-  const clean = sanitizeProjectPayload(payload as ProjectPayload)
+  // If full form payload is passed, sanitize everything; if partial (e.g. publish toggle), only send provided fields
+  const clean: Record<string, unknown> =
+    'title' in payload && typeof payload.title === 'string'
+      ? sanitizeProjectPayload(payload as ProjectPayload)
+      : { ...payload }
+
   const res = await adminFetch<{ message: string; data: any }>(`/admin/projects/${id}`, {
     method: 'PUT',
     body: JSON.stringify(clean),
@@ -910,8 +928,8 @@ export function sanitizeServicePayload(payload: ServicePayload): ServicePayload 
 
   const cleanBullets = Array.isArray(payload.bullets)
     ? payload.bullets
-        .map((b) => (typeof b === 'string' ? b.trim() : ''))
-        .filter((b) => b.length > 0)
+      .map((b) => (typeof b === 'string' ? b.trim() : ''))
+      .filter((b) => b.length > 0)
     : []
 
   return {
@@ -1080,15 +1098,15 @@ export async function fetchPublicServices(): Promise<PublicServicesResponse> {
     hero_title: String(rawSettings.hero_title || 'Preserving Value,\nElevating Living'),
     hero_description: String(
       rawSettings.hero_description ||
-        'At GREYON, asset management extends beyond handover. Through dedicated brokerage, leasing advisory, and precision home health audits, we preserve the architectural integrity and long-term yield of every residence while ensuring an effortless ownership experience.'
+      'At GREYON, asset management extends beyond handover. Through dedicated brokerage, leasing advisory, and precision home health audits, we preserve the architectural integrity and long-term yield of every residence while ensuring an effortless ownership experience.'
     ),
     hero_image: String(
       rawSettings.hero_image ||
-        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2400&q=85'
+      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2400&q=85'
     ),
     care_banner_image: String(
       rawSettings.care_banner_image ||
-        'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2400&q=85'
+      'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2400&q=85'
     ),
     tags: Array.isArray(rawSettings.tags)
       ? rawSettings.tags.map((t: any) => String(t))
@@ -1468,6 +1486,14 @@ export async function downloadAdminApplicationResume(
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   })
+
+  if (response.status === 401) {
+    adminLogout()
+    if (!window.location.pathname.startsWith('/admin/login')) {
+      window.location.href = '/admin/login'
+    }
+    throw new ApiError('Session expired. Please sign in again.', 401)
+  }
 
   if (!response.ok) {
     const json = await response.json().catch(() => ({}))
