@@ -1,70 +1,99 @@
 import { Link } from 'react-router-dom'
-import type { Project } from '@/types'
+import type { PublicProject } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { ArrowUpRight } from 'lucide-react'
 
-interface ProjectCardProps {
-  project: Project
+export interface ProjectCardProps {
+  project: PublicProject
+  headingAs?: 'h2' | 'h3'
   className?: string
-  /**
-   * Easily customize the height of the card.
-   * Examples: 'h-[85vh]', 'h-[90vh]', 'h-[750px]', 'h-screen'
-   */
-  heightClassName?: string
+}
+
+const FALLBACK_COVER =
+  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80'
+
+function resolveCategoryLabel(project: PublicProject): string {
+  if (project.category?.trim()) return project.category.trim()
+  if (
+    project.tagline?.toLowerCase().includes('detached') ||
+    project.slug === 'cira-residences'
+  ) {
+    return 'Detached House'
+  }
+  return 'Condominium'
 }
 
 export default function ProjectCard({
   project,
+  headingAs = 'h3',
   className,
-  heightClassName = 'h-[560px] sm:h-[640px] lg:h-[720px]',
 }: ProjectCardProps) {
+  const HeadingTag = headingAs
+  const targetUrl = `/projects/${project.slug || project.id}`
+  const categoryLabel = resolveCategoryLabel(project)
+
   return (
     <Link
-      to={project.projectUrl}
+      to={targetUrl}
       className={cn(
-        'group relative flex flex-col justify-between overflow-hidden select-none w-full bg-greyon-dark border-b lg:border-b-0 lg:border-r border-greyon-stone/30 last:border-b-0 last:border-r-0',
-        heightClassName,
+        'group relative flex flex-col overflow-hidden rounded-none border border-stone-300/70 bg-[#1C1917] min-h-[380px] sm:min-h-[420px] lg:min-h-[460px] select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C158]',
         className
       )}
     >
-      {/* ── Background Photographic Canvas (Aspect 4/5 vertical framing) ── */}
+      {/* ── Background Photographic Canvas ── */}
       <img
-        src={project.coverImage}
+        src={project.coverImage || FALLBACK_COVER}
         alt={project.name}
-        className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-105"
         loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
       />
 
-      {/* ── Editorial Gradient Overlays ── */}
-      <div className="absolute inset-0 bg-greyon-dark/35 group-hover:bg-greyon-dark/55 transition-colors duration-500" />
-      <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark/95 via-greyon-dark/30 to-greyon-dark/65 pointer-events-none" />
+      {/* ── Multi-Stop Dark Gradient Scrim ── */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/35 transition-opacity duration-500"
+      />
 
-      {/* ── Top Architectural Meta & Title Block ── */}
-      <div className="relative z-10 pt-10 sm:pt-14 md:pt-16 px-6 sm:px-8 text-center flex flex-col items-center">
-        <span className="text-[11px] font-mono tracking-[0.25em] uppercase text-greyon-gold mb-2 block">
-          {project.location || 'BANGKOK · PRIVATE ESTATE'}
-        </span>
-
-        <h3 className="text-2xl sm:text-3xl font-light tracking-wide text-white">
-          {project.name}
-        </h3>
-
-        <p className="text-xs text-greyon-sand/80 font-light tracking-wide mt-2 max-w-xs line-clamp-1">
-          {project.tagline}
-        </p>
-
-        {project.priceLabel && (
-          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-greyon-gold-deep mt-3 bg-greyon-dark/60 backdrop-blur-md px-3 py-1 rounded-none border border-white/10 shadow-none">
-            {project.priceLabel}
+      {/* ── Single Flex-Column Interior (Zero Colliding Absolute Layers) ── */}
+      <div className="relative z-10 flex h-full flex-1 flex-col justify-between p-5 sm:p-7 lg:p-9">
+        {/* Top Category Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs tracking-[0.18em] uppercase text-stone-200">
+          <span className="font-display font-semibold text-[#E5C158]">
+            Featured Residence
           </span>
-        )}
-      </div>
+          <span className="font-display font-medium text-stone-200">
+            {categoryLabel}
+          </span>
+        </div>
 
-      {/* ── Bottom Editorial Action Anchor ── */}
-      <div className="relative z-10 pb-10 sm:pb-14 md:pb-16 px-6 sm:px-8 flex flex-col items-center w-full">
-        <div className="inline-flex items-center gap-2.5 px-7 py-3 rounded-none bg-white/10 group-hover:bg-greyon-primary text-white border border-white/25 group-hover:border-greyon-primary backdrop-blur-md text-xs font-medium tracking-[0.2em] uppercase transition-all duration-400 shadow-none group-hover:shadow-none">
-          <span>Explore Plate</span>
-          <ArrowUpRight size={15} className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+        {/* Bottom Content Block */}
+        <div className="mt-auto pt-10 space-y-2.5">
+          <HeadingTag className="font-display text-2xl sm:text-3xl lg:text-4xl font-normal text-white tracking-tight leading-tight">
+            {project.name}
+          </HeadingTag>
+
+          {project.tagline && (
+            <p className="font-body text-sm sm:text-base text-stone-200 font-normal leading-relaxed max-w-xl">
+              {project.tagline}
+            </p>
+          )}
+
+          <div className="pt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <p className="font-mono text-xs sm:text-sm text-[#E5C158] font-medium tracking-wider">
+              {project.startingPrice
+                ? `Starts From ${project.startingPrice}`
+                : 'Private Dossier'}
+            </p>
+
+            <span className="inline-flex items-center gap-2 border-b-2 border-white/60 group-hover:border-[#E5C158] pb-1 font-display text-xs tracking-[0.2em] uppercase text-white font-semibold group-hover:text-[#E5C158] transition-colors duration-200 shrink-0">
+              <span>Explore Residence</span>
+              <span
+                aria-hidden="true"
+                className="text-sm transition-transform duration-300 group-hover:translate-x-1"
+              >
+                →
+              </span>
+            </span>
+          </div>
         </div>
       </div>
     </Link>

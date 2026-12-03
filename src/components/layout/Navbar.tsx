@@ -42,14 +42,39 @@ const MEDIUM_MAX_INLINE_WITHOUT_OVERFLOW = 5
 const MEDIUM_PRIMARY_COUNT = 4
 
 function isPathActive(href: string, currentPath: string): boolean {
-  if (href === '/') return currentPath === '/'
-  const normalized = currentPath.replace(/\/$/, '')
-  const itemNorm = href.replace(/\/$/, '')
+  const normalized = currentPath.replace(/\/$/, '') || '/'
+  const itemNorm = href.replace(/\/$/, '') || '/'
+  if (itemNorm === '/') return normalized === '/'
   if (normalized === itemNorm) return true
-  if (itemNorm !== '' && normalized.startsWith(itemNorm + '/')) return true
+  if (normalized.startsWith(itemNorm + '/')) return true
   if (itemNorm === '/projects' && normalized.startsWith('/project/')) return true
   return false
 }
+
+const NAV_THEME = {
+  light: {
+    linkDefault: 'text-stone-700 hover:text-[#705010]',
+    linkActive: 'text-[#8A6518] font-semibold',
+    triggerDefault:
+      'text-stone-700 hover:text-[#705010] data-[state=open]:text-[#705010]',
+    indicator: 'bg-[#8A6518]',
+    ctaDefault:
+      'border border-stone-700 text-stone-700 hover:border-[#8A6518] hover:text-[#8A6518]',
+    ctaActive:
+      'border border-[#8A6518] text-[#8A6518] bg-[#8A6518]/8 font-semibold hover:border-[#705010] hover:text-[#705010]',
+  },
+  dark: {
+    linkDefault: 'text-greyon-sand hover:text-[#F0D27F]',
+    linkActive: 'text-[#E5C158] font-semibold',
+    triggerDefault:
+      'text-greyon-sand hover:text-[#F0D27F] data-[state=open]:text-[#F0D27F]',
+    indicator: 'bg-[#E5C158]',
+    ctaDefault:
+      'border border-white/80 text-white hover:border-[#F0D27F] hover:text-[#F0D27F]',
+    ctaActive:
+      'border border-[#E5C158] text-[#E5C158] bg-[#E5C158]/10 font-semibold hover:border-[#F0D27F] hover:text-[#F0D27F]',
+  },
+} as const
 
 function isGroupActive(group: NavGroup, currentPath: string): boolean {
   if (group.href) return isPathActive(group.href, currentPath)
@@ -180,7 +205,8 @@ export default function Navbar() {
   }, [location.pathname, isWhiteRoute])
 
   const isLight = isWhiteRoute || hasWhiteBg
-  const isHomeActive = location.pathname === '/'
+  const theme = isLight ? NAV_THEME.light : NAV_THEME.dark
+  const isContactActive = isPathActive('/contact', location.pathname)
 
   // Scroll morphing & smart hide/show
   useEffect(() => {
@@ -240,18 +266,25 @@ export default function Navbar() {
           <NavigationMenuLink asChild>
             <Link
               to={group.href}
+              aria-current={isDirectActive ? 'page' : undefined}
               className={cn(
                 navigationMenuTriggerStyle(),
-                'whitespace-nowrap transition-colors cursor-pointer select-none',
+                'relative whitespace-nowrap transition-colors duration-200 cursor-pointer select-none',
                 compact ? 'py-2 px-2.5 text-xs' : 'py-2 px-2.5 xl:px-3.5 text-xs xl:text-sm',
-                isDirectActive
-                  ? '!text-[#c4a35a]'
-                  : isLight
-                    ? 'text-greyon-ink hover:!text-[#c4a35a]'
-                    : 'text-greyon-sand hover:!text-white'
+                isDirectActive ? theme.linkActive : theme.linkDefault
               )}
             >
               {group.label}
+              {isDirectActive && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'pointer-events-none absolute bottom-0.5 h-[2px]',
+                    compact ? 'inset-x-2.5' : 'inset-x-2.5 xl:inset-x-3.5',
+                    theme.indicator
+                  )}
+                />
+              )}
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
@@ -273,16 +306,22 @@ export default function Navbar() {
       <NavigationMenuItem key={group.label} className="relative">
         <NavigationMenuTrigger
           className={cn(
-            'whitespace-nowrap transition-colors cursor-pointer select-none',
+            'relative whitespace-nowrap transition-colors duration-200 cursor-pointer select-none',
             compact ? 'py-2 px-2.5 text-xs' : 'py-2 px-2.5 xl:px-3.5 text-xs xl:text-sm',
-            isActive
-              ? '!text-[#c4a35a]'
-              : isLight
-                ? 'text-greyon-ink hover:!text-[#c4a35a] data-[state=open]:!text-[#c4a35a]'
-                : 'text-greyon-sand hover:!text-white data-[state=open]:!text-white'
+            isActive ? theme.linkActive : theme.triggerDefault
           )}
         >
           {group.label}
+          {isActive && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                'pointer-events-none absolute bottom-0.5 h-[2px]',
+                compact ? 'inset-x-2.5' : 'inset-x-2.5 xl:inset-x-3.5',
+                theme.indicator
+              )}
+            />
+          )}
         </NavigationMenuTrigger>
         <NavigationMenuContent className={dropdownClasses}>
           <ul className="w-full divide-y divide-stone-200/60 list-none m-0 p-0">
@@ -294,15 +333,16 @@ export default function Navbar() {
                   <NavigationMenuLink asChild>
                     <Link
                       to={item.href}
-                      className="group/navitem block py-3.5 first:pt-0 last:pb-0 text-left transition-colors"
+                      aria-current={isItemActive ? 'page' : undefined}
+                      className="group/navitem block py-3.5 first:pt-0 last:pb-0 text-left transition-colors duration-200"
                     >
                       <div className="flex items-center justify-between">
                         <span
                           className={cn(
-                            'text-xs uppercase tracking-[0.18em] transition-colors font-medium',
+                            'text-xs uppercase tracking-[0.18em] transition-colors duration-200 font-medium',
                             isItemActive
-                              ? 'text-[#c4a35a]'
-                              : 'text-greyon-ink group-hover/navitem:text-[#c4a35a]'
+                              ? 'text-[#8A6518] font-semibold'
+                              : 'text-stone-700 group-hover/navitem:text-[#705010]'
                           )}
                         >
                           {item.title || item.label}
@@ -311,14 +351,14 @@ export default function Navbar() {
                           className={cn(
                             'text-xs transition-all duration-200',
                             isItemActive
-                              ? 'text-[#c4a35a] opacity-100 translate-x-0'
-                              : 'text-stone-400 group-hover/navitem:text-[#c4a35a] opacity-0 -translate-x-1 group-hover/navitem:opacity-100 group-hover/navitem:translate-x-0'
+                              ? 'text-[#8A6518] opacity-100 translate-x-0'
+                              : 'text-stone-400 group-hover/navitem:text-[#705010] opacity-0 -translate-x-1 group-hover/navitem:opacity-100 group-hover/navitem:translate-x-0'
                           )}
                         >
                           →
                         </span>
                       </div>
-                      <p className="text-[11px] text-stone-500 font-light mt-1 leading-relaxed">
+                      <p className="text-[11px] text-stone-600 font-normal mt-1 leading-relaxed">
                         {item.description}
                       </p>
                     </Link>
@@ -344,9 +384,9 @@ export default function Navbar() {
           aria-label="Main navigation"
           className={`transition-all duration-500 ease-in-out flex items-center justify-between gap-3 lg:gap-6 ${isScrolled
               ? isLight
-                ? 'w-[94%] md:w-[95%] max-w-7xl px-4 md:px-6 lg:px-8 py-2.5 md:py-3 bg-white/85 md:bg-white/90 backdrop-blur-md rounded-[18px] border border-stone-200/80 shadow-none'
-                : 'w-[94%] md:w-[95%] max-w-7xl px-4 md:px-6 lg:px-8 py-2.5 md:py-3 bg-greyon-dark/65 md:bg-greyon-dark/80 backdrop-blur-md rounded-[18px] border border-white/10 shadow-none'
-              : 'w-full max-w-none px-4 sm:px-6 md:px-8 lg:px-12 py-4 md:py-5 lg:py-6 bg-transparent rounded-[18px] border-transparent'
+                ? 'w-[94%] md:w-[95%] max-w-[1480px] px-4 sm:px-6 lg:px-10 xl:px-12 py-2.5 md:py-3 bg-white/85 md:bg-white/90 backdrop-blur-md rounded-[18px] border border-stone-200/80 shadow-none'
+                : 'w-[94%] md:w-[95%] max-w-[1480px] px-4 sm:px-6 lg:px-10 xl:px-12 py-2.5 md:py-3 bg-greyon-dark/65 md:bg-greyon-dark/80 backdrop-blur-md rounded-[18px] border border-white/10 shadow-none'
+              : 'mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-10 xl:px-12 py-4 md:py-5 lg:py-6 bg-transparent rounded-[18px] border-transparent'
             }`}
         >
           {/* Logo */}
@@ -371,15 +411,20 @@ export default function Navbar() {
                   <NavigationMenuItem className="relative">
                     <NavigationMenuTrigger
                       className={cn(
-                        'py-2 px-2.5 text-xs whitespace-nowrap transition-colors cursor-pointer select-none',
-                        isOverflowActive
-                          ? '!text-[#c4a35a]'
-                          : isLight
-                            ? 'text-greyon-ink hover:!text-[#c4a35a] data-[state=open]:!text-[#c4a35a]'
-                            : 'text-greyon-sand hover:!text-white data-[state=open]:!text-white'
+                        'relative py-2 px-2.5 text-xs whitespace-nowrap transition-colors duration-200 cursor-pointer select-none',
+                        isOverflowActive ? theme.linkActive : theme.triggerDefault
                       )}
                     >
                       More
+                      {isOverflowActive && (
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'pointer-events-none absolute inset-x-2.5 bottom-0.5 h-[2px]',
+                            theme.indicator
+                          )}
+                        />
+                      )}
                     </NavigationMenuTrigger>
                     <NavigationMenuContent className="!absolute top-full right-0 mt-2 w-[260px] rounded-none border border-stone-200/80 bg-[#faf8f6] p-4 shadow-none">
                       <ul className="w-full divide-y divide-stone-200/60 list-none m-0 p-0">
@@ -391,15 +436,16 @@ export default function Navbar() {
                                 <NavigationMenuLink asChild>
                                   <Link
                                     to={group.href}
-                                    className="group/navitem block py-3 first:pt-0 last:pb-0 text-left transition-colors"
+                                    aria-current={isItemActive ? 'page' : undefined}
+                                    className="group/navitem block py-3 first:pt-0 last:pb-0 text-left transition-colors duration-200"
                                   >
                                     <div className="flex items-center justify-between">
                                       <span
                                         className={cn(
-                                          'text-xs uppercase tracking-[0.16em] transition-colors font-medium',
+                                          'text-xs uppercase tracking-[0.16em] transition-colors duration-200 font-medium',
                                           isItemActive
-                                            ? 'text-[#c4a35a]'
-                                            : 'text-greyon-ink group-hover/navitem:text-[#c4a35a]'
+                                            ? 'text-[#8A6518] font-semibold'
+                                            : 'text-stone-700 group-hover/navitem:text-[#705010]'
                                         )}
                                       >
                                         {group.label}
@@ -408,15 +454,15 @@ export default function Navbar() {
                                         className={cn(
                                           'text-xs transition-all duration-200',
                                           isItemActive
-                                            ? 'text-[#c4a35a] opacity-100'
-                                            : 'text-stone-400 group-hover/navitem:text-[#c4a35a] opacity-0 group-hover/navitem:opacity-100'
+                                            ? 'text-[#8A6518] opacity-100'
+                                            : 'text-stone-400 group-hover/navitem:text-[#705010] opacity-0 group-hover/navitem:opacity-100'
                                         )}
                                       >
                                         →
                                       </span>
                                     </div>
                                     {group.description && (
-                                      <p className="text-[11px] text-stone-500 font-light mt-1 leading-relaxed">
+                                      <p className="text-[11px] text-stone-600 font-normal mt-1 leading-relaxed">
                                         {group.description}
                                       </p>
                                     )}
@@ -433,14 +479,15 @@ export default function Navbar() {
                                 <NavigationMenuLink asChild>
                                   <Link
                                     to={item.href}
-                                    className="group/navitem block py-3 first:pt-0 last:pb-0 text-left transition-colors"
+                                    aria-current={isItemActive ? 'page' : undefined}
+                                    className="group/navitem block py-3 first:pt-0 last:pb-0 text-left transition-colors duration-200"
                                   >
                                     <span
                                       className={cn(
-                                        'text-xs uppercase tracking-[0.16em] transition-colors font-medium',
+                                        'text-xs uppercase tracking-[0.16em] transition-colors duration-200 font-medium',
                                         isItemActive
-                                          ? 'text-[#c4a35a]'
-                                          : 'text-greyon-ink group-hover/navitem:text-[#c4a35a]'
+                                          ? 'text-[#8A6518] font-semibold'
+                                          : 'text-stone-700 group-hover/navitem:text-[#705010]'
                                       )}
                                     >
                                       {item.title || item.label}
@@ -486,12 +533,12 @@ export default function Navbar() {
             {/* Contact CTA — Compact on Medium, Full on Desktop */}
             <Link
               to="/contact"
+              aria-current={isContactActive ? 'page' : undefined}
               className={cn(
-                'hidden md:inline-flex items-center gap-2 font-medium tracking-widest uppercase rounded-none transition-all duration-300 shadow-none hover:shadow-none whitespace-nowrap',
+                'hidden md:inline-flex items-center gap-2 font-medium tracking-widest uppercase rounded-none transition-colors duration-200 shadow-none hover:shadow-none whitespace-nowrap',
                 'text-[11px] lg:text-xs px-4 lg:px-5 py-2 lg:py-2.5',
-                isLight
-                  ? 'border border-greyon-primary text-greyon-primary hover:bg-greyon-primary hover:text-white'
-                  : 'bg-greyon-dark/65 backdrop-blur-md border border-white/80 text-white hover:bg-[#c4a35a] hover:border-[#c4a35a] hover:text-greyon-dark'
+                !isLight && 'bg-greyon-dark/65 backdrop-blur-md',
+                isContactActive ? theme.ctaActive : theme.ctaDefault
               )}
             >
               Contact
@@ -504,10 +551,10 @@ export default function Navbar() {
               aria-label="Open menu"
               aria-expanded={isMenuOpen}
               className={cn(
-                'p-2 transition-colors duration-300 md:hidden cursor-pointer',
+                'p-2 transition-colors duration-200 md:hidden cursor-pointer',
                 isLight
-                  ? 'text-greyon-ink hover:text-black'
-                  : 'text-greyon-sand hover:text-white'
+                  ? 'text-stone-700 hover:text-[#705010]'
+                  : 'text-greyon-sand hover:text-[#F0D27F]'
               )}
             >
               <Menu size={22} />
@@ -524,18 +571,31 @@ export default function Navbar() {
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
-            className="fixed inset-0 z-[1000] flex flex-col bg-greyon-dark text-greyon-sand md:hidden"
+            className={cn(
+              'fixed inset-0 z-[1000] flex flex-col md:hidden',
+              isLight
+                ? 'bg-[#faf8f6] text-stone-900'
+                : 'bg-greyon-dark text-greyon-sand'
+            )}
             variants={mobileMenuVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
             {/* Header: Logo & Close */}
-            <div className="flex items-center justify-between px-5 py-5 border-b border-white/10 shrink-0">
+            <div
+              className={cn(
+                'flex items-center justify-between px-5 py-5 border-b shrink-0',
+                isLight ? 'border-stone-200/80' : 'border-white/10'
+              )}
+            >
               <Link
                 to="/"
                 onClick={() => setIsMenuOpen(false)}
-                className="flex items-center text-white"
+                className={cn(
+                  'flex items-center transition-colors duration-200',
+                  isLight ? 'text-stone-900' : 'text-white'
+                )}
               >
                 <CreatorsLogo />
               </Link>
@@ -543,7 +603,12 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setIsMenuOpen(false)}
                 aria-label="Close menu"
-                className="p-2 text-greyon-sand hover:text-white transition-colors cursor-pointer"
+                className={cn(
+                  'p-2 transition-colors duration-200 cursor-pointer',
+                  isLight
+                    ? 'text-stone-700 hover:text-[#705010]'
+                    : 'text-greyon-sand hover:text-[#F0D27F]'
+                )}
               >
                 <X size={24} />
               </button>
@@ -551,27 +616,13 @@ export default function Navbar() {
 
             {/* Scrollable Links Container */}
             <motion.div
-              className="flex-1 overflow-y-auto px-6 py-8 space-y-6"
+              className="flex-1 overflow-y-auto px-6 py-8 space-y-4"
               variants={linkStagger}
               initial="hidden"
               animate="visible"
             >
-              {/* Home Direct Link */}
-              <motion.div variants={linkVariant} className="pb-3 border-b border-white/10">
-                <Link
-                  to="/"
-                  onClick={() => setIsMenuOpen(false)}
-                  className={cn(
-                    'block text-lg sm:text-xl uppercase tracking-[0.2em] font-light transition-colors',
-                    isHomeActive ? 'text-[#c4a35a]' : 'text-white hover:text-[#c4a35a]'
-                  )}
-                >
-                  Home
-                </Link>
-              </motion.div>
-
-              {/* Dynamic Groups & Direct Links */}
-              {navGroups.map((group) => {
+              {/* Dynamic Direct Links & Groups (Home + Nav Groups) */}
+              {allNavItems.map((group) => {
                 if (group.href) {
                   const isDirectActive = isPathActive(group.href, location.pathname)
 
@@ -579,17 +630,36 @@ export default function Navbar() {
                     <motion.div
                       key={group.label}
                       variants={linkVariant}
-                      className="pb-3 border-b border-white/10"
+                      className={cn(
+                        'pb-3 border-b',
+                        isLight ? 'border-stone-200/80' : 'border-white/10'
+                      )}
                     >
                       <Link
                         to={group.href}
                         onClick={() => setIsMenuOpen(false)}
+                        aria-current={isDirectActive ? 'page' : undefined}
                         className={cn(
-                          'block text-lg sm:text-xl uppercase tracking-[0.2em] font-light transition-colors',
-                          isDirectActive ? 'text-[#c4a35a]' : 'text-white hover:text-[#c4a35a]'
+                          'flex items-center min-h-[44px] text-lg sm:text-xl uppercase tracking-[0.2em] font-normal transition-colors duration-200',
+                          isDirectActive
+                            ? theme.linkActive
+                            : isLight
+                              ? 'text-stone-700 hover:text-[#705010]'
+                              : 'text-white hover:text-[#F0D27F]'
                         )}
                       >
-                        {group.label}
+                        <span className="relative inline-block pb-1">
+                          {group.label}
+                          {isDirectActive && (
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                'pointer-events-none absolute left-0 right-0 bottom-0 h-[2px]',
+                                theme.indicator
+                              )}
+                            />
+                          )}
+                        </span>
                       </Link>
                     </motion.div>
                   )
@@ -600,18 +670,34 @@ export default function Navbar() {
                 return (
                   <motion.div key={group.label} variants={linkVariant} className="space-y-3.5">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-4 h-[1px] bg-greyon-gold/60" />
+                      <span
+                        className={cn(
+                          'w-4 h-[1px]',
+                          isLight ? 'bg-[#8A6518]/60' : 'bg-[#E5C158]/60'
+                        )}
+                      />
                       <h3
                         className={cn(
                           'text-[10px] uppercase tracking-[0.25em] font-medium',
-                          isGroupCurrentlyActive ? 'text-[#c4a35a]' : 'text-greyon-gold/80'
+                          isGroupCurrentlyActive
+                            ? isLight
+                              ? 'text-[#8A6518] font-semibold'
+                              : 'text-[#E5C158] font-semibold'
+                            : isLight
+                              ? 'text-stone-600'
+                              : 'text-greyon-gold/80'
                         )}
                       >
                         {group.label}
                       </h3>
                     </div>
 
-                    <div className="space-y-3 pl-4 border-l border-white/10">
+                    <div
+                      className={cn(
+                        'space-y-3 pl-4 border-l',
+                        isLight ? 'border-stone-200/80' : 'border-white/10'
+                      )}
+                    >
                       {group.items?.map((item) => {
                         const isItemActive = isPathActive(item.href, location.pathname)
 
@@ -620,30 +706,51 @@ export default function Navbar() {
                             key={item.href}
                             to={item.href}
                             onClick={() => setIsMenuOpen(false)}
-                            className="group/mob block py-1 transition-colors"
+                            aria-current={isItemActive ? 'page' : undefined}
+                            className="group/mob block py-1 transition-colors duration-200"
                           >
                             <div className="flex items-center justify-between">
                               <span
                                 className={cn(
-                                  'text-sm tracking-[0.14em] uppercase font-light transition-colors',
+                                  'relative inline-block pb-0.5 text-sm tracking-[0.14em] uppercase font-normal transition-colors duration-200',
                                   isItemActive
-                                    ? 'text-[#c4a35a] font-normal'
-                                    : 'text-stone-200 group-hover/mob:text-[#c4a35a]'
+                                    ? theme.linkActive
+                                    : isLight
+                                      ? 'text-stone-700 group-hover/mob:text-[#705010]'
+                                      : 'text-stone-200 group-hover/mob:text-[#F0D27F]'
                                 )}
                               >
                                 {item.title || item.label}
+                                {isItemActive && (
+                                  <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                      'pointer-events-none absolute left-0 right-0 bottom-0 h-[2px]',
+                                      theme.indicator
+                                    )}
+                                  />
+                                )}
                               </span>
                               <ArrowRight
                                 size={13}
                                 className={cn(
                                   'transition-transform duration-200',
                                   isItemActive
-                                    ? 'text-[#c4a35a] translate-x-0 opacity-100'
-                                    : 'text-stone-500 group-hover/mob:text-[#c4a35a] group-hover/mob:translate-x-1 opacity-60'
+                                    ? isLight
+                                      ? 'text-[#8A6518] translate-x-0 opacity-100'
+                                      : 'text-[#E5C158] translate-x-0 opacity-100'
+                                    : isLight
+                                      ? 'text-stone-400 group-hover/mob:text-[#705010] group-hover/mob:translate-x-1 opacity-60'
+                                      : 'text-stone-500 group-hover/mob:text-[#F0D27F] group-hover/mob:translate-x-1 opacity-60'
                                 )}
                               />
                             </div>
-                            <p className="text-[11px] text-stone-400 font-light mt-0.5 leading-relaxed">
+                            <p
+                              className={cn(
+                                'text-[11px] font-normal mt-0.5 leading-relaxed',
+                                isLight ? 'text-stone-600' : 'text-stone-400'
+                              )}
+                            >
                               {item.description}
                             </p>
                           </Link>
@@ -657,21 +764,47 @@ export default function Navbar() {
               {/* Mobile Contact CTA & Language Selector */}
               <motion.div
                 variants={linkVariant}
-                className="pt-4 border-t border-white/10 space-y-4"
+                className={cn(
+                  'pt-4 border-t space-y-4',
+                  isLight ? 'border-stone-200/80' : 'border-white/10'
+                )}
               >
                 <Link
                   to="/contact"
                   onClick={() => setIsMenuOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-2 btn-secondary text-xs font-medium tracking-widest uppercase px-6 py-3 rounded-none shadow-none"
+                  aria-current={isContactActive ? 'page' : undefined}
+                  className={cn(
+                    'w-full inline-flex items-center justify-center gap-2 text-xs font-medium tracking-widest uppercase px-6 py-3 min-h-[44px] rounded-none shadow-none transition-colors duration-200',
+                    isContactActive ? theme.ctaActive : theme.ctaDefault
+                  )}
                 >
                   Contact Us
                   <ArrowRight size={14} />
                 </Link>
 
-                <div className="flex justify-center items-center gap-4 text-xs tracking-widest uppercase text-greyon-muted pt-1">
-                  <span className="font-medium text-greyon-sand cursor-pointer">EN</span>
+                <div
+                  className={cn(
+                    'flex justify-center items-center gap-4 text-xs tracking-widest uppercase pt-1',
+                    isLight ? 'text-stone-600' : 'text-stone-400'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'font-medium cursor-pointer',
+                      isLight ? 'text-stone-900' : 'text-greyon-sand'
+                    )}
+                  >
+                    EN
+                  </span>
                   <span className="opacity-30">|</span>
-                  <span className="cursor-pointer hover:text-greyon-sand transition-colors">KM</span>
+                  <span
+                    className={cn(
+                      'cursor-pointer transition-colors duration-200',
+                      isLight ? 'hover:text-[#705010]' : 'hover:text-[#F0D27F]'
+                    )}
+                  >
+                    KM
+                  </span>
                 </div>
               </motion.div>
             </motion.div>

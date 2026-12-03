@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, AnimatePresence, type Variants } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -254,7 +255,7 @@ export default function ExperiencePage() {
         <div className="absolute inset-0 bg-greyon-dark/45 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark via-greyon-dark/40 to-transparent pointer-events-none" />
 
-        <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-16 pb-16 sm:pb-24 pt-40">
+        <div className={`relative z-10 ${EDITORIAL_CONTAINER} pb-16 sm:pb-24 pt-40`}>
           <motion.div
             variants={stagger}
             initial="hidden"
@@ -291,16 +292,16 @@ export default function ExperiencePage() {
       </section>
 
       {/* ── B. Four-Pillar Sensory Journey ──────────────────── */}
-      <section className="bg-greyon-cream py-28 md:py-36" aria-label="The four pillars">
-        <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-16">
-          <div className="max-w-2xl mb-20 md:mb-28">
+      <section className="bg-greyon-cream py-10 sm:py-12 lg:py-16" aria-label="The four pillars">
+        <div className={EDITORIAL_CONTAINER}>
+          <div className="max-w-2xl mb-10 sm:mb-12 lg:mb-16">
             <Eyebrow>Four Experiences</Eyebrow>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight leading-[1.15] text-greyon-ink">
               The pillars a GREYON residence is built around
             </h2>
           </div>
 
-          <div className="space-y-24 md:space-y-36">
+          <div className="space-y-12 sm:space-y-16 lg:space-y-20">
             {PILLARS.map((pillar, idx) => {
               const isReversed = idx % 2 === 1
               return (
@@ -337,11 +338,7 @@ export default function ExperiencePage() {
                     )}
                   >
                     {/* Studio metadata notation */}
-                    <div className="flex items-center gap-3 mb-4">
-                      <span className="text-[11px] tracking-[0.28em] uppercase text-greyon-gold-deep font-medium">
-                        Experience {pillar.index}
-                      </span>
-                      <span className="text-greyon-stone select-none">//</span>
+                    <div className="mb-4">
                       <span className="text-[11px] tracking-[0.28em] uppercase text-greyon-muted">
                         {pillar.kicker}
                       </span>
@@ -374,8 +371,8 @@ export default function ExperiencePage() {
       </section>
 
       {/* ── C. A Day in Residence ───────────────────────────── */}
-      <section className="bg-greyon-sand/40 py-28 md:py-36" aria-label="A day in residence">
-        <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="bg-greyon-sand/40 py-10 sm:py-12 lg:py-16" aria-label="A day in residence">
+        <div className={EDITORIAL_CONTAINER}>
           {/* Header + time tabs */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-greyon-stone/50 mb-12">
             <div className="max-w-xl">
@@ -489,9 +486,9 @@ export default function ExperiencePage() {
       </section>
 
       {/* ── D. Materiality & Craftsmanship ──────────────────── */}
-      <section className="bg-greyon-dark text-white py-28 md:py-36" aria-label="Materiality">
-        <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end mb-16 md:mb-20">
+      <section className="bg-greyon-dark text-white py-10 sm:py-12 lg:py-16" aria-label="Materiality">
+        <div className={EDITORIAL_CONTAINER}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end mb-12 lg:mb-16">
             <div className="lg:col-span-7">
               <Eyebrow tone="gold">Materiality &amp; Craft</Eyebrow>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight leading-[1.12] text-white">
@@ -512,9 +509,6 @@ export default function ExperiencePage() {
                 key={material.name}
                 className="flex flex-col border-t border-white/15 pt-6"
               >
-                <span className="text-[10px] tracking-[0.28em] uppercase text-greyon-gold mb-5">
-                  {material.index}
-                </span>
                 <h3 className="text-base sm:text-lg font-light text-white tracking-tight mb-2">
                   {material.name}
                 </h3>
@@ -531,8 +525,8 @@ export default function ExperiencePage() {
       </section>
 
       {/* ── E. Private Preview CTA ──────────────────────────── */}
-      <section className="bg-greyon-cream py-24 md:py-32" aria-label="Private preview">
-        <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="bg-greyon-cream py-10 sm:py-12 lg:py-16" aria-label="Private preview">
+        <div className={EDITORIAL_CONTAINER}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-end">
             <div className="lg:col-span-7">
               <Eyebrow>By Appointment</Eyebrow>

@@ -8,6 +8,7 @@ import {
   type SanctuaryFilterCategory,
   type HotelSanctuary,
 } from '@/data/hotels'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -49,8 +50,8 @@ export default function HotelListPage() {
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-greyon-gold/20">
       
       {/* ── 1. Centered Editorial Header ──────────────────────────── */}
-      <section className="pt-32 sm:pt-40 md:pt-44 pb-14 md:pb-20">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12">
+        <div className={EDITORIAL_CONTAINER}>
           <motion.div
             variants={fadeUp}
             initial="hidden"
@@ -84,7 +85,7 @@ export default function HotelListPage() {
 
       {/* ── 2. Minimalist Filter Bar & Live Count ──────────────────── */}
       <section className="sticky top-0 z-30 bg-[#faf8f6]/95 backdrop-blur-md border-y border-stone-300/60 py-3.5 transition-all shadow-none">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className={`${EDITORIAL_CONTAINER} flex flex-col sm:flex-row items-center justify-between gap-4`}>
           
           {/* Category Tabs */}
           <div className="flex items-center space-x-2 sm:space-x-6 overflow-x-auto w-full sm:w-auto scrollbar-none py-1">
@@ -130,8 +131,8 @@ export default function HotelListPage() {
       </section>
 
       {/* ── 3. 2-Column Editorial Destination Grid ────────────────── */}
-      <section className="py-16 md:py-24">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="py-10 sm:py-12 lg:py-16">
+        <div className={EDITORIAL_CONTAINER}>
           <motion.div
             layout
             className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-16 lg:gap-y-20"

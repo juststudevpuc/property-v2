@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform, type Variants } from 'framer-motion'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import {
   fetchPublicServices,
   type PublicServicesResponse,
   type PublicServiceItem,
   type PublicServicesPageSettings,
 } from '@/lib/api'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 const fadeIn: Variants = {
   hidden: { opacity: 0, y: 24 },
@@ -35,7 +37,7 @@ const DEFAULT_BROKERAGE_PROTOCOLS: PublicServiceItem[] = [
     id: 'p1',
     section_type: 'brokerage_protocol',
     sort_order: 1,
-    tabName: 'PROTOCOL 01 // SUBSIDIARY',
+    tabName: 'PROTOCOL // SUBSIDIARY',
     title: 'Asset Management',
     subtitle: 'Protecting Interests, Sustaining Yield',
     intro:
@@ -49,7 +51,7 @@ const DEFAULT_BROKERAGE_PROTOCOLS: PublicServiceItem[] = [
     id: 'p2',
     section_type: 'brokerage_protocol',
     sort_order: 2,
-    tabName: 'PROTOCOL 02 // LEASING',
+    tabName: 'PROTOCOL // LEASING',
     title: 'Private Leasing',
     subtitle: 'Seamless Tenancies, Curated Occupants',
     intro:
@@ -63,7 +65,7 @@ const DEFAULT_BROKERAGE_PROTOCOLS: PublicServiceItem[] = [
     id: 'p3',
     section_type: 'brokerage_protocol',
     sort_order: 3,
-    tabName: 'PROTOCOL 03 // BROKERAGE',
+    tabName: 'PROTOCOL // BROKERAGE',
     title: 'Bespoke Resales',
     subtitle: 'Private Network, Premium Realization',
     intro:
@@ -77,7 +79,7 @@ const DEFAULT_BROKERAGE_PROTOCOLS: PublicServiceItem[] = [
     id: 'p4',
     section_type: 'brokerage_protocol',
     sort_order: 4,
-    tabName: 'PROTOCOL 04 // STEWARDSHIP',
+    tabName: 'PROTOCOL // STEWARDSHIP',
     title: 'Residence Care',
     subtitle: 'Enduring Condition & Security',
     intro:
@@ -94,7 +96,7 @@ const DEFAULT_CARE_SLIDES: PublicServiceItem[] = [
     id: 'c1',
     section_type: 'care_slide',
     sort_order: 1,
-    tabName: '01 / Home Check-Up',
+    tabName: 'Home Check-Up',
     title: 'Precision Home Inspection',
     subtitle: 'Structural Assurance & Performance',
     intro:
@@ -118,7 +120,7 @@ const DEFAULT_CARE_SLIDES: PublicServiceItem[] = [
     id: 'c2',
     section_type: 'care_slide',
     sort_order: 2,
-    tabName: '02 / Healthy Home Event',
+    tabName: 'Healthy Home Event',
     title: 'Wellness & Habitat Servicing',
     subtitle: 'Preventative Longevity Care',
     intro:
@@ -207,10 +209,10 @@ export default function ServicesPage() {
   const waveRotate = useTransform(scrollYProgress, [0, 1], [-20, -14])
 
   return (
-    <div className="min-h-screen bg-greyon-dark text-greyon-sand select-none">
+    <div className="bg-greyon-dark text-greyon-sand select-none overflow-x-clip">
 
       {/* ── 1. Edge-to-Edge Hero Section ────────────────────────── */}
-      <section className="relative w-full h-[90vh] min-h-[640px] overflow-hidden bg-greyon-dark">
+      <section className="relative w-full min-h-[540px] h-[82vh] lg:h-[85vh] max-h-[820px] flex items-end overflow-hidden bg-[#1C1917]">
         <motion.div
           variants={fadeIn}
           initial="hidden"
@@ -220,25 +222,29 @@ export default function ServicesPage() {
           <img
             src={pageSettings.hero_image}
             alt={pageSettings.hero_title}
-            className="w-full h-full object-cover opacity-60"
+            className="w-full h-full object-cover opacity-70"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark via-greyon-dark/40 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 via-black/30 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/20 pointer-events-none" />
         </motion.div>
 
-        {/* Editorial Split Header Block (Clean borderless transition) */}
-        <div className="absolute inset-x-0 bottom-0 z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 pb-16 md:pb-24">
-          <div className="pt-10 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 items-end">
-            <div className="md:col-span-6 lg:col-span-6">
-              <span className="font-display text-xs tracking-[0.3em] uppercase text-greyon-gold mb-4 block">
-                {pageSettings.hero_eyebrow}
-              </span>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-light text-white tracking-tight leading-[1.1] whitespace-pre-line">
+        {/* Editorial Split Header Block Aligned to 1480px Container */}
+        <div className={`relative z-10 ${EDITORIAL_CONTAINER} pb-10 sm:pb-12 lg:pb-16 pt-28`}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end">
+            <div className="lg:col-span-6">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="w-8 h-[1px] bg-[#E5C158]" />
+                <span className="font-display text-xs tracking-[0.28em] uppercase text-[#E5C158] font-semibold block">
+                  {pageSettings.hero_eyebrow}
+                </span>
+              </div>
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-normal text-white tracking-tight leading-[1.1] whitespace-pre-line">
                 {pageSettings.hero_title}
               </h1>
             </div>
 
-            <div className="md:col-span-6 lg:col-span-6">
-              <p className="font-body text-sm sm:text-base font-light text-greyon-sand/90 leading-relaxed">
+            <div className="lg:col-span-6 lg:flex lg:justify-end">
+              <p className="font-body text-sm sm:text-base font-normal text-stone-200 leading-relaxed max-w-xl">
                 {pageSettings.hero_description}
               </p>
             </div>
@@ -291,8 +297,8 @@ export default function ServicesPage() {
         </div>
 
         {/* ── 2. Dedicated Brokerage Section Header ───────────────── */}
-        <section className="relative z-10 bg-transparent text-white py-20 md:py-28">
-          <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+        <section className="relative z-10 bg-transparent text-white py-10 sm:py-12 lg:py-16">
+          <div className={EDITORIAL_CONTAINER}>
             <span className="font-display text-xs tracking-[0.3em] uppercase text-[#f5e6d3] mb-4 block">
               Lifecycle Stewardship
             </span>
@@ -861,7 +867,7 @@ export default function ServicesPage() {
                     className="min-h-screen flex flex-col justify-center max-w-lg my-auto"
                   >
                     <span className="font-display text-xs tracking-[0.25em] text-[#f5e6d3] uppercase block mb-3 font-mono">
-                      {protocol.tabName || `PROTOCOL 0${idx + 1} // ADVISORY`}
+                      {protocol.tabName || 'PROTOCOL // ADVISORY'}
                     </span>
                     <h3 className="font-display text-3xl sm:text-4xl md:text-5xl font-light text-white tracking-tight mb-4">
                       {protocol.title}
@@ -918,22 +924,25 @@ export default function ServicesPage() {
       </div>
 
       {/* ── 4. PROPERTY CARE (Editorial Monograph Section) ──────── */}
-      <section className="relative z-20 bg-white border-none py-28 md:py-36 text-greyon-ink">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="relative z-20 bg-white border-none py-10 sm:py-12 lg:py-16 text-stone-900">
+        <div className={EDITORIAL_CONTAINER}>
 
           {/* Header & Minimalist Text Tab Switcher (No Box Borders) */}
-          <div className="mb-12 md:mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="mb-6 lg:mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-stone-200 pb-5">
             <div>
-              <span className="font-display text-xs tracking-[0.3em] uppercase text-greyon-gold-deep">
-                Stewardship Protocols
-              </span>
-              <h2 className="mt-3 font-display text-4xl sm:text-5xl font-light tracking-tight text-greyon-ink">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="w-8 h-[1px] bg-[#8A6518]" />
+                <span className="font-display text-xs tracking-[0.25em] uppercase text-stone-600 font-semibold">
+                  Stewardship Protocols
+                </span>
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-normal tracking-tight text-stone-900">
                 Architectural Home Care
               </h2>
             </div>
 
-            {/* Minimalist Editorial Tabs (layoutId underline in champagne gold) */}
-            <div className="flex items-center space-x-8">
+            {/* Minimalist Editorial Tabs (WCAG AA contrast + min-h-[44px]) */}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               {careSlides.map((slide, idx) => {
                 const isActive = activeSlide === idx
                 return (
@@ -941,13 +950,13 @@ export default function ServicesPage() {
                     key={slide.id || slide.tabName}
                     type="button"
                     onClick={() => setActiveSlide(idx)}
-                    className="relative pb-3 text-left focus:outline-none cursor-pointer"
+                    className="relative min-h-[44px] pb-2 text-left focus:outline-none cursor-pointer flex items-center"
                   >
                     <span
-                      className={`font-display text-xs sm:text-sm tracking-widest uppercase transition-colors duration-300 ${
+                      className={`font-display text-xs sm:text-sm tracking-widest uppercase transition-colors duration-200 ${
                         isActive
-                          ? 'text-greyon-ink font-medium'
-                          : 'text-greyon-muted/70 hover:text-greyon-ink'
+                          ? 'text-[#8A6518] hover:text-[#705010] font-semibold'
+                          : 'text-stone-600 font-medium hover:text-stone-900'
                       }`}
                     >
                       {slide.tabName}
@@ -955,7 +964,7 @@ export default function ServicesPage() {
                     {isActive && (
                       <motion.div
                         layoutId="serviceTabUnderline"
-                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#c4a35a]"
+                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#8A6518]"
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                       />
                     )}
@@ -965,8 +974,8 @@ export default function ServicesPage() {
             </div>
           </div>
 
-          {/* Full-Bleed Architectural Banner (Clean, borderless photographic canvas) */}
-          <div className="mb-16 md:mb-24 relative aspect-[21/9] sm:aspect-[24/9] w-full overflow-hidden rounded-none bg-greyon-sand">
+          {/* Full-Bleed Architectural Banner */}
+          <div className="mb-8 lg:mb-10 relative aspect-[16/9] sm:aspect-[21/9] lg:aspect-[24/9] max-h-[240px] sm:max-h-[300px] lg:max-h-[340px] w-full overflow-hidden rounded-none bg-stone-200 border border-stone-300/70">
             <img
               src={pageSettings.care_banner_image}
               alt="GREYON Architectural Stewardship & Habitat Assurance"
@@ -974,11 +983,11 @@ export default function ServicesPage() {
             />
           </div>
 
-          {/* Exhibition Content Grid (2-Part Inspection Showcase) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Exhibition Content Grid (5/7 Inspection Showcase) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
 
-            {/* Left: Interactive Details */}
-            <div className="lg:col-span-5">
+            {/* Left (5 cols): Structured Copy Block Constrained to max-w-xl */}
+            <div className="lg:col-span-5 max-w-xl">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeSlide}
@@ -988,27 +997,27 @@ export default function ServicesPage() {
                   transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                 >
                   {currentSlide.subtitle && (
-                    <span className="font-display text-xs tracking-[0.25em] uppercase text-greyon-gold-deep mb-2 block">
+                    <span className="font-display text-xs tracking-[0.22em] uppercase text-stone-600 font-semibold mb-2 block">
                       {currentSlide.subtitle}
                     </span>
                   )}
 
-                  <h3 className="font-display text-2xl sm:text-3xl font-light text-greyon-ink tracking-tight mb-4">
+                  <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-normal text-stone-900 tracking-tight leading-tight mb-4">
                     {currentSlide.title}
                   </h3>
 
                   {currentSlide.intro && (
-                    <p className="font-body text-sm sm:text-base text-greyon-muted leading-relaxed font-light mb-6">
+                    <p className="font-body text-sm sm:text-base text-stone-700 leading-relaxed font-normal mb-5">
                       {currentSlide.intro}
                     </p>
                   )}
 
                   {currentSlide.bullets.length > 0 && (
-                    <div className="pt-4 space-y-4 mb-6">
+                    <div className="pt-1 space-y-3 mb-5">
                       {currentSlide.bullets.map((bullet, idx) => (
                         <div key={idx} className="flex items-start">
-                          <span className="text-greyon-gold-deep font-light select-none mr-3">—</span>
-                          <p className="font-body text-xs sm:text-sm text-greyon-muted leading-relaxed font-light">
+                          <span className="text-[#8A6518] font-semibold select-none mr-3">—</span>
+                          <p className="font-body text-sm text-stone-700 leading-relaxed font-normal">
                             {bullet}
                           </p>
                         </div>
@@ -1016,37 +1025,35 @@ export default function ServicesPage() {
                     </div>
                   )}
 
-                  {/* Direct Stewardship Contact Block */}
+                  {/* Direct Stewardship Contact Block (2-Row Graceful Wrap on Narrow Screens) */}
                   {(currentSlide.contact?.desk ||
                     currentSlide.contact?.phone ||
-                    currentSlide.contact?.email) && (
-                    <div className="border-y border-greyon-stone/50 py-4 mb-5 rounded-none shadow-none text-xs font-light text-greyon-muted space-y-2">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                        <span className="font-display text-[11px] uppercase tracking-[0.2em] text-greyon-gold-deep font-medium">
+                    currentSlide.contact?.email ||
+                    currentSlide.contact?.hours) && (
+                    <div className="border-y border-stone-300 py-4 my-5 rounded-none shadow-none space-y-2.5">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                        <span className="font-display text-xs uppercase tracking-[0.18em] text-stone-900 font-semibold">
                           {currentSlide.contact.desk || 'Stewardship & Advisory Desk'}
                         </span>
                         {currentSlide.contact.hours && (
-                          <span className="font-display text-[11px] text-greyon-muted/80 tracking-wider">
+                          <span className="font-body text-xs text-stone-600 font-medium tracking-wide shrink-0">
                             {currentSlide.contact.hours}
                           </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-x-6 sm:gap-y-2 text-sm">
                         {currentSlide.contact.phone && (
                           <a
                             href={`tel:${currentSlide.contact.phone.replace(/[^+\d]/g, '')}`}
-                            className="text-greyon-ink hover:text-[#c4a35a] transition-colors"
+                            className="inline-flex items-center min-h-[44px] sm:min-h-[32px] font-semibold text-stone-900 hover:text-[#8A6518] transition-colors"
                           >
                             {currentSlide.contact.phone}
                           </a>
                         )}
-                        {currentSlide.contact.phone && currentSlide.contact.email && (
-                          <span className="text-stone-300 select-none">•</span>
-                        )}
                         {currentSlide.contact.email && (
                           <a
                             href={`mailto:${currentSlide.contact.email}`}
-                            className="text-greyon-ink hover:text-[#c4a35a] transition-colors border-b border-greyon-stone/60 pb-0.5 hover:border-[#c4a35a]"
+                            className="inline-flex items-center min-h-[44px] sm:min-h-[32px] font-medium text-stone-900 hover:text-[#8A6518] transition-colors underline underline-offset-4 decoration-stone-600 hover:decoration-[#8A6518] break-words"
                           >
                             {currentSlide.contact.email}
                           </a>
@@ -1056,17 +1063,71 @@ export default function ServicesPage() {
                   )}
 
                   {currentSlide.footnote && (
-                    <p className="font-display text-[11px] text-greyon-muted/80 tracking-wide italic">
+                    <p className="font-body text-xs text-stone-600 font-normal leading-relaxed">
                       {currentSlide.footnote}
                     </p>
                   )}
                 </motion.div>
               </AnimatePresence>
+
+              {/* Multi-Slide Controls & Indicators */}
+              {careSlides.length > 1 && (
+                <div className="mt-6 pt-5 border-t border-stone-200 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2" role="tablist" aria-label="Care slides">
+                    {careSlides.map((slide, idx) => {
+                      const isActive = activeSlide === idx
+                      return (
+                        <button
+                          key={slide.id || idx}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          aria-label={`Select ${slide.tabName || slide.title}`}
+                          onClick={() => setActiveSlide(idx)}
+                          className="min-h-[44px] px-1 flex items-center cursor-pointer focus:outline-none"
+                        >
+                          <span
+                            className={`block h-1.5 rounded-none transition-all duration-300 ${
+                              isActive ? 'w-8 bg-[#8A6518]' : 'w-3 bg-stone-300 hover:bg-stone-600'
+                            }`}
+                          />
+                        </button>
+                      )
+                    })}
+                    <span className="ml-2 font-mono text-xs text-stone-600 font-medium">
+                      {String(activeSlide + 1).padStart(2, '0')} / {String(careSlides.length).padStart(2, '0')}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveSlide((prev) => (prev - 1 + careSlides.length) % careSlides.length)
+                      }
+                      aria-label="Previous care slide"
+                      className="min-w-[44px] min-h-[44px] border border-stone-300 flex items-center justify-center text-stone-900 hover:border-[#8A6518] hover:text-[#8A6518] transition-colors cursor-pointer rounded-none"
+                    >
+                      <ArrowLeft size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveSlide((prev) => (prev + 1) % careSlides.length)
+                      }
+                      aria-label="Next care slide"
+                      className="min-w-[44px] min-h-[44px] border border-stone-300 flex items-center justify-center text-stone-900 hover:border-[#8A6518] hover:text-[#8A6518] transition-colors cursor-pointer rounded-none"
+                    >
+                      <ArrowRight size={16} />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Right: Sharp Borderless Architectural Photography Frame */}
+            {/* Right (7 cols): Sharp Borderless Architectural Photography Frame */}
             <div className="lg:col-span-7">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-none bg-greyon-sand">
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-none bg-stone-200 border border-stone-300/70">
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={activeSlide + (currentSlide.image || '')}

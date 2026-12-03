@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, type Variants } from 'framer-motion'
 import { ChevronDown, ArrowRight } from 'lucide-react'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 /* ─── Hero backdrop photographic canvas ─────────────────────── */
 const HERO_IMAGE =
@@ -35,7 +36,7 @@ export default function HeroSection() {
   return (
     <section
       ref={ref}
-      className="relative min-h-[85vh] lg:h-screen min-h-[640px] flex items-end overflow-hidden bg-greyon-dark"
+      className="relative min-h-[600px] h-[85vh] lg:h-[90vh] max-h-[960px] flex items-end overflow-hidden bg-[#1C1917]"
       aria-label="Hero — Explore Projects by Property Schneitec"
     >
       {/* ── Photographic Canvas with Parallax ── */}
@@ -52,44 +53,42 @@ export default function HeroSection() {
         />
       </motion.div>
 
-      {/* ── Ambient Gradient Overlays for Architectural Atmosphere ── */}
+      {/* ── Multi-Stop Gradient Scrims for Photographic Legibility ── */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        {/* Soft top vignetting for navbar readability */}
-        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-greyon-dark/70 via-greyon-dark/25 to-transparent" />
-        {/* Bottom deep ink contrast for editorial typography */}
-        <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark/95 via-greyon-dark/40 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 via-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/20" />
       </div>
 
       {/* ── Editorial Framing & Hero Content ── */}
-      <div className="relative z-10 w-full container-large pb-14 sm:pb-16 md:pb-24 pt-32 px-6 sm:px-10">
+      <div className={`relative z-10 ${EDITORIAL_CONTAINER} pb-12 sm:pb-16 lg:pb-20 pt-28`}>
         <motion.div
-          className="max-w-4xl"
+          className="max-w-3xl"
           variants={containerVariant}
           initial="hidden"
           animate="visible"
         >
           {/* Understated Architectural Eyebrow Tag */}
           <motion.div variants={lineVariant} className="flex items-center gap-3 mb-4 sm:mb-5">
-            <span className="w-8 h-[1px] bg-greyon-gold" />
-            <span className="text-xs uppercase tracking-[0.25em] text-greyon-gold font-sans font-medium">
-              GREYON HOSPITALITY & PRIVATE SANCTUARIES
+            <span className="w-8 h-[1px] bg-[#D4AF37]" />
+            <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-sans font-semibold">
+              GREYON HOSPITALITY &amp; PRIVATE SANCTUARIES
             </span>
           </motion.div>
 
           {/* Understated Editorial Headline */}
           <motion.h1
             variants={lineVariant}
-            className="text-3xl sm:text-5xl lg:text-6xl font-light text-white tracking-tight leading-[1.12] mb-6 max-w-3xl"
+            className="text-3xl sm:text-5xl lg:text-6xl font-normal text-white tracking-tight leading-[1.12] mb-5 max-w-3xl"
           >
             Explore Projects by <br />
-            <span className="font-serif italic text-greyon-sand font-normal">
+            <span className="font-serif italic text-[#FAF8F6] font-normal">
               Property Schneitec
             </span>
           </motion.h1>
 
           <motion.p
             variants={lineVariant}
-            className="text-greyon-sand/80 text-sm sm:text-base md:text-lg font-light max-w-xl leading-relaxed mb-8 sm:mb-10 text-pretty"
+            className="text-stone-200 text-sm sm:text-base md:text-lg font-normal max-w-xl leading-relaxed mb-8 sm:mb-10 text-pretty"
           >
             A curated portfolio of monolithic private residences and sky-high sanctuaries,
             harmonizing pure architectural geometry, noble stone, and genuine hospitality.
@@ -102,7 +101,7 @@ export default function HeroSection() {
           >
             <Link
               to="/projects"
-              className="inline-flex items-center gap-3 px-8 py-3.5 sm:py-4 rounded-none bg-greyon-primary hover:bg-greyon-primary-hover text-white transition-all duration-300 text-xs sm:text-sm uppercase tracking-wider font-medium shadow-none hover:shadow-none active:scale-95"
+              className="inline-flex items-center justify-center min-h-[44px] gap-3 px-7 sm:px-8 py-3 rounded-none bg-greyon-primary hover:bg-greyon-primary-hover text-white transition-all duration-300 text-xs sm:text-sm uppercase tracking-wider font-medium shadow-none hover:shadow-none active:scale-95"
             >
               <span>Explore Residences</span>
               <ArrowRight size={15} />
@@ -110,7 +109,7 @@ export default function HeroSection() {
 
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 px-8 py-3.5 sm:py-4 rounded-none border border-white/30 text-white hover:bg-white/10 hover:border-white transition-all duration-300 text-xs sm:text-sm uppercase tracking-wider font-medium backdrop-blur-sm shadow-none"
+              className="inline-flex items-center justify-center min-h-[44px] gap-2 px-7 sm:px-8 py-3 rounded-none border border-white/50 text-white hover:bg-white/10 hover:border-white transition-all duration-300 text-xs sm:text-sm uppercase tracking-wider font-medium backdrop-blur-sm shadow-none"
             >
               <span>Inquire</span>
             </Link>
@@ -119,7 +118,7 @@ export default function HeroSection() {
             <motion.div
               animate={{ y: [0, 5, 0] }}
               transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-              className="hidden md:flex items-center gap-2 text-white/60 hover:text-white text-xs uppercase tracking-widest ml-4 transition-colors"
+              className="hidden md:flex items-center gap-2 text-stone-200 hover:text-white text-xs uppercase tracking-widest ml-4 transition-colors"
             >
               <span>Scroll</span>
               <ChevronDown size={18} />

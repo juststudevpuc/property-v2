@@ -22,6 +22,7 @@ import {
   submitJobApplication,
   type JobOpening,
 } from '@/lib/api'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -251,7 +252,7 @@ export default function CareersPage() {
   return (
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-[#c4a35a]/20">
       {/* ── A. Editorial Header & Visual Split ─────────────────────── */}
-      <section className="pt-32 sm:pt-40 md:pt-44 pb-14 md:pb-20 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className={`pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 lg:pb-16 ${EDITORIAL_CONTAINER}`}>
         <motion.div
           variants={fadeUp}
           initial="hidden"
@@ -292,16 +293,13 @@ export default function CareersPage() {
                 className="w-full h-full object-cover rounded-none transition-transform duration-700 group-hover:scale-105"
               />
             </div>
-            <div className="p-5 sm:p-6 bg-[#faf8f6] border border-t-0 border-stone-300/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <span className="text-[10px] uppercase tracking-[0.25em] text-[#c4a35a] font-medium block">
-                  DESIGN STUDIO · PHNOM PENH
-                </span>
-                <span className="text-xs font-display text-greyon-ink tracking-wider font-light">
-                  Architectural Detailing &amp; Material Craftsmanship
-                </span>
-              </div>
-              <span className="text-[11px] font-mono text-stone-400">DIVISION 01</span>
+            <div className="p-5 sm:p-6 bg-[#faf8f6] border border-t-0 border-stone-300/60">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[#c4a35a] font-medium block">
+                DESIGN STUDIO · PHNOM PENH
+              </span>
+              <span className="text-xs font-display text-greyon-ink tracking-wider font-light">
+                Architectural Detailing &amp; Material Craftsmanship
+              </span>
             </div>
           </div>
 
@@ -313,23 +311,20 @@ export default function CareersPage() {
                 className="w-full h-full object-cover rounded-none transition-transform duration-700 group-hover:scale-105"
               />
             </div>
-            <div className="p-5 sm:p-6 bg-[#faf8f6] border border-t-0 border-stone-300/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <span className="text-[10px] uppercase tracking-[0.25em] text-[#c4a35a] font-medium block">
-                  RESIDENTIAL ESTATES
-                </span>
-                <span className="text-xs font-display text-greyon-ink tracking-wider font-light">
-                  Private Advisory &amp; Long-Term Asset Care
-                </span>
-              </div>
-              <span className="text-[11px] font-mono text-stone-400">DIVISION 02</span>
+            <div className="p-5 sm:p-6 bg-[#faf8f6] border border-t-0 border-stone-300/60">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[#c4a35a] font-medium block">
+                RESIDENTIAL ESTATES
+              </span>
+              <span className="text-xs font-display text-greyon-ink tracking-wider font-light">
+                Private Advisory &amp; Long-Term Asset Care
+              </span>
             </div>
           </div>
         </motion.div>
       </section>
 
       {/* ── B. Open Positions Filter & Live Ledger ─────────────────── */}
-      <section className="py-12 md:py-20 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className={`py-10 sm:py-12 lg:py-16 ${EDITORIAL_CONTAINER}`}>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
           <div>
             <span className="text-xs uppercase tracking-[0.3em] font-display text-[#c4a35a] font-medium block mb-2">
@@ -416,7 +411,7 @@ export default function CareersPage() {
           /* Live Job Openings List */
           <div className="border-y border-stone-300/60 divide-y divide-stone-300/60">
             <AnimatePresence mode="popLayout">
-              {filteredJobs.map((job, idx) => {
+              {filteredJobs.map((job) => {
                 const deadlineLabel = formatDate(job.application_deadline)
                 const closed = isDeadlinePassed(job.application_deadline)
 
@@ -433,10 +428,6 @@ export default function CareersPage() {
                   >
                     <div className="space-y-2 max-w-2xl">
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-[11px] font-mono text-stone-400 uppercase tracking-widest">
-                          ROLE {String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <span className="w-1 h-1 bg-[#c4a35a]" />
                         <span className="text-[11px] uppercase tracking-[0.2em] font-display text-[#c4a35a] font-medium">
                           {job.department}
                         </span>
@@ -933,8 +924,8 @@ export default function CareersPage() {
       </AnimatePresence>
 
       {/* ── D. Spontaneous Inquiry Footer Strip ────────────────────── */}
-      <section className="border-t border-stone-300/60 bg-[#f5f2ed]/60 py-14 md:py-16 text-center">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="border-t border-stone-300/60 bg-[#f5f2ed]/60 py-10 sm:py-12 lg:py-16 text-center">
+        <div className={EDITORIAL_CONTAINER}>
           <div className="max-w-xl mx-auto space-y-3">
             <span className="text-xs uppercase tracking-[0.3em] font-display text-[#c4a35a] font-medium block">
               GENERAL TALENT INQUIRIES

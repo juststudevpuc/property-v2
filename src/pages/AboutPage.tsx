@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Gem, Layers, Leaf, Users } from 'lucide-react'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 /* ─── Hero Tabbed Monograph Data ──────────────────────────── */
 interface AboutTab {
@@ -97,7 +98,7 @@ const VALUES = [
 const TIMELINE_EVENTS = [
   {
     year: '2015',
-    title: 'Foundation of GREYON',
+    title: 'Foundation of Schneitec Property',
     description:
       'Founded with a radical design mandate: rejecting repetitive developer formulas to champion tailored architectural spaces centered on human wellness.',
   },
@@ -154,7 +155,7 @@ export default function AboutPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark via-transparent to-greyon-dark/40 pointer-events-none" />
 
         {/* Hero Grid Container */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-32 md:py-40">
+        <div className={`relative z-10 ${EDITORIAL_CONTAINER} py-20 sm:py-24 lg:py-28`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             {/* Left Column: Refined Index Selector */}
             <div className="relative lg:col-span-4 flex flex-col space-y-2 pl-6">
@@ -171,7 +172,7 @@ export default function AboutPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className="group relative flex items-baseline space-x-3 text-left py-2 focus:outline-none transition-all duration-300 cursor-pointer"
+                    className="group relative flex items-baseline text-left py-2 focus:outline-none transition-all duration-300 cursor-pointer"
                   >
                     {isActive && (
                       <motion.span
@@ -180,13 +181,6 @@ export default function AboutPage() {
                         className="pointer-events-none absolute -left-6 top-1 bottom-1 w-[2.5px] bg-greyon-gold"
                       />
                     )}
-                    <span
-                      className={`font-display text-xs tracking-wider transition-colors duration-300 ${
-                        isActive ? 'text-greyon-gold font-medium' : 'text-white/40 group-hover:text-white/70'
-                      }`}
-                    >
-                      {tab.index}
-                    </span>
                     <span
                       className={`font-display text-xl sm:text-2xl font-light tracking-tight transition-all duration-300 ${
                         isActive
@@ -230,37 +224,34 @@ export default function AboutPage() {
       </section>
 
       {/* ── 2. Core Architectural Values ───────────────────────── */}
-      <section className="py-28 md:py-18 ">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      <section className="py-10 sm:py-12 lg:py-16">
+        <div className={EDITORIAL_CONTAINER}>
           {/* Section Header */}
-          <div className="max-w-xl mb-20">
-            <span className="font-display text-xs tracking-[0.25em] uppercase text-greyon-gold-deep">
+          <div className="max-w-xl mb-10 sm:mb-12 lg:mb-14">
+            <span className="font-display text-xs tracking-[0.25em] uppercase font-medium text-stone-600">
               Design Principles
             </span>
-            <h2 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-greyon-ink">
+            <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight text-stone-900">
               Quiet Luxury Grounded in Noble Materiality
             </h2>
           </div>
 
-          {/* Minimalist 4-Column Grid with Focused Hover Elevation */}
-          <div className="group/grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+          {/* 4-Column Editorial Pillars Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
             {VALUES.map((val, idx) => {
               const Icon = val.icon
               return (
                 <article
                   key={idx}
-                  className="group/card relative flex flex-col border-t border-greyon-stone/50 p-6 -mx-2 rounded-none transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/grid:opacity-45 hover:!opacity-100 hover:-translate-y-2 hover:bg-white/95 hover:border-greyon-gold"
+                  className="group/card relative flex flex-col border-t border-stone-300 p-6 rounded-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:bg-white/95 hover:border-[#8A6518]"
                 >
-                  <div className="flex items-center justify-between mb-8">
-                    <Icon className="w-5 h-5 stroke-[1.25] text-greyon-gold-deep transition-transform duration-500 group-hover/card:scale-110" />
-                    <span className="font-display text-xs text-greyon-muted tracking-widest transition-colors duration-300 group-hover/card:text-greyon-gold-deep">
-                      0{idx + 1}
-                    </span>
+                  <div className="flex items-center mb-6 sm:mb-8">
+                    <Icon className="w-5 h-5 stroke-[1.5] text-stone-600 transition-all duration-300 group-hover/card:text-[#8A6518] group-hover/card:scale-110" />
                   </div>
-                  <h3 className="font-display text-lg font-medium text-greyon-ink mb-3">
+                  <h3 className="font-display text-lg font-medium text-stone-900 mb-3">
                     {val.title}
                   </h3>
-                  <p className="font-body text-sm text-greyon-muted leading-relaxed font-light transition-colors duration-300 group-hover/card:text-greyon-ink/80">
+                  <p className="font-body text-sm text-stone-700 leading-relaxed font-normal">
                     {val.description}
                   </p>
                 </article>
@@ -271,20 +262,20 @@ export default function AboutPage() {
       </section>
 
       {/* ── 3. Chronological Heritage / Milestones ─────────────── */}
-      <section className="py-28 md:py-2 ">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 pb-6 ">
+      <section className="py-10 sm:py-12 lg:py-16">
+        <div className={EDITORIAL_CONTAINER}>
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12 lg:mb-14 pb-4">
             <div>
-              <span className="font-display text-xs tracking-[0.25em] uppercase text-greyon-gold-deep">
+              <span className="font-display text-xs tracking-[0.25em] uppercase font-medium text-stone-600">
                 Monograph Archive
               </span>
-              <h2 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-greyon-ink">
+              <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight text-stone-900">
                 A Decade of Spatial Innovation
               </h2>
             </div>
             <Link
               to="/projects"
-              className="mt-6 md:mt-0 inline-flex items-center space-x-2 font-display text-xs tracking-widest uppercase text-greyon-ink hover:text-greyon-primary transition-colors duration-200 group"
+              className="mt-6 md:mt-0 inline-flex items-center space-x-2 min-h-[44px] font-display text-xs tracking-widest uppercase font-medium text-stone-600 hover:text-[#8A6518] transition-colors duration-200 group"
             >
               <span>Explore Portfolio</span>
               <ArrowRight className="w-4 h-4 stroke-[1.5] transition-transform duration-300 group-hover:translate-x-1" />
@@ -292,24 +283,24 @@ export default function AboutPage() {
           </div>
 
           {/* Clean Editorial Timeline Strip */}
-          <div className="divide-y divide-greyon-stone/40">
+          <div className="divide-y divide-stone-200">
             {TIMELINE_EVENTS.map((event, idx) => (
               <div
                 key={idx}
-                className="py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-baseline group"
+                className="py-6 sm:py-8 lg:py-10 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 md:gap-6 items-baseline group"
               >
                 <div className="md:col-span-3">
-                  <span className="font-display text-3xl md:text-4xl font-light tracking-tight text-greyon-ink/80 group-hover:text-greyon-primary transition-colors duration-300">
+                  <span className="font-display text-3xl md:text-4xl font-normal tracking-tight text-stone-600 group-hover:text-stone-900 transition-colors duration-300">
                     {event.year}
                   </span>
                 </div>
                 <div className="md:col-span-4">
-                  <h3 className="font-display text-lg font-medium text-greyon-ink">
+                  <h3 className="font-display text-lg font-medium text-stone-900">
                     {event.title}
                   </h3>
                 </div>
                 <div className="md:col-span-5">
-                  <p className="font-body text-sm text-greyon-muted leading-relaxed font-light">
+                  <p className="font-body text-sm text-stone-700 leading-relaxed font-normal">
                     {event.description}
                   </p>
                 </div>

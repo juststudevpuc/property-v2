@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils'
 interface PromotionCardProps {
   promotion: Promotion
   reverse?: boolean
-  index: number
 }
 
 const cardVariants: Variants = {
@@ -22,7 +21,6 @@ const cardVariants: Variants = {
 export default function PromotionCard({
   promotion,
   reverse = false,
-  index,
 }: PromotionCardProps) {
   return (
     <motion.article
@@ -44,11 +42,6 @@ export default function PromotionCard({
           loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark/80 via-transparent to-transparent pointer-events-none" />
-
-        {/* Index indicator */}
-        <span className="absolute bottom-4 left-4 font-mono text-xs text-white bg-greyon-dark/80 backdrop-blur-md px-3 py-1 rounded-none border border-white/20">
-          0{index + 1}
-        </span>
       </div>
 
       {/* ── Text Content Side ── */}

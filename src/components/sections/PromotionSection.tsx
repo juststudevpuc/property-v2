@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PROMOTIONS } from '@/data/promotions'
 import { cn } from '@/lib/utils'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 import { ArrowRight } from 'lucide-react'
 
 export default function PromotionSection() {
@@ -11,22 +12,22 @@ export default function PromotionSection() {
 
   return (
     <section
-      className="w-full bg-greyon-cream py-20 md:py-12 "
+      className={`w-full bg-[#faf8f6] ${EDITORIAL_SECTION}`}
       aria-label="Featured Residences Showcase"
     >
-      <div className="container-large">
+      <div className={EDITORIAL_CONTAINER}>
         {/* ── Section Header Eyebrow ── */}
-        <div className="flex items-center gap-3 mb-10 md:mb-12">
-          <span className="w-8 h-[1px] bg-greyon-gold-deep" />
-          <span className="text-xs uppercase tracking-[0.25em] text-greyon-gold-deep font-medium">
+        <div className="flex items-center gap-3 mb-8 lg:mb-10">
+          <span className="w-8 h-[1px] bg-[#8A6518]" />
+          <span className="text-xs uppercase tracking-[0.25em] text-[#8A6518] font-semibold">
             FEATURED SANCTUARIES
           </span>
         </div>
 
-        {/* ── Architectural Catalog Showcase Card ── */}
-        <div className="bg-white rounded-none border border-greyon-stone/40 overflow-hidden shadow-none grid grid-cols-1 md:grid-cols-12">
-          {/* Left Panel: Content & Refined Typography */}
-          <div className="w-full md:col-span-6 lg:col-span-6 p-8 sm:p-12 md:p-14 lg:p-16 flex flex-col justify-between">
+        {/* ── 5/7 Architectural Catalog Showcase Card ── */}
+        <div className="bg-white rounded-none border border-stone-300/80 overflow-hidden shadow-none grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Panel (5 cols): Structured Copy Constrained to max-w-xl */}
+          <div className="w-full lg:col-span-5 p-6 sm:p-8 lg:p-10 xl:p-12 flex flex-col justify-between">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentSlide.id}
@@ -34,20 +35,20 @@ export default function PromotionSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
                 transition={{ duration: 0.45, ease: [0.165, 0.84, 0.44, 1] }}
-                className="flex flex-col"
+                className="flex flex-col max-w-xl"
               >
                 {/* Project Eyebrow */}
-                <span className="text-xs uppercase tracking-[0.25em] text-greyon-gold-deep mb-3 font-medium block">
+                <span className="text-xs uppercase tracking-[0.25em] text-[#8A6518] mb-3 font-semibold block">
                   {currentSlide.projectTitle}
                 </span>
 
                 {/* Headline in Deep Ink */}
-                <h3 className="text-3xl sm:text-4xl lg:text-5xl font-light text-greyon-ink tracking-tight leading-[1.15] mb-6">
+                <h3 className="text-3xl sm:text-4xl lg:text-5xl font-normal text-stone-900 tracking-tight leading-[1.15] mb-5">
                   {currentSlide.headline}
                 </h3>
 
                 {/* Narrative Descriptions */}
-                <div className="space-y-4 text-greyon-muted font-light leading-relaxed text-sm sm:text-base max-w-xl mb-8">
+                <div className="space-y-4 text-stone-700 font-normal leading-relaxed text-sm sm:text-base mb-8">
                   <p>{currentSlide.description1}</p>
                   {currentSlide.description2 && <p>{currentSlide.description2}</p>}
                 </div>
@@ -56,7 +57,7 @@ export default function PromotionSection() {
                 <div className="pt-2">
                   <Link
                     to={currentSlide.buttonUrl || '/contact'}
-                    className="inline-flex items-center gap-3 px-8 py-3.5 sm:py-4 rounded-none bg-greyon-primary hover:bg-greyon-primary-hover text-white text-xs sm:text-sm font-medium tracking-wider uppercase transition-all duration-300 shadow-none hover:shadow-none active:scale-95 w-fit"
+                    className="inline-flex items-center justify-center min-h-[44px] gap-3 px-8 py-3 rounded-none bg-greyon-primary hover:bg-greyon-primary-hover text-white text-xs sm:text-sm font-semibold tracking-wider uppercase transition-all duration-300 shadow-none hover:shadow-none active:scale-95 w-fit"
                   >
                     <span>{currentSlide.buttonText}</span>
                     <ArrowRight size={15} />
@@ -65,13 +66,13 @@ export default function PromotionSection() {
               </motion.div>
             </AnimatePresence>
 
-            {/* Minimalist Slide Selector Dots */}
+            {/* Minimalist Slide Selector Dots with Accessible Touch Hit Area */}
             <div
-              className="flex items-center gap-3 mt-10 pt-6 border-t border-greyon-stone/30"
+              className="flex items-center gap-2 mt-8 pt-4 border-t border-stone-200/80"
               role="tablist"
               aria-label="Slide navigation"
             >
-              <span className="text-[11px] uppercase tracking-widest text-greyon-muted font-mono mr-2">
+              <span className="text-xs uppercase tracking-widest text-stone-600 font-mono font-medium mr-2">
                 0{activeSlide + 1} / 0{PROMOTIONS.length}
               </span>
               {PROMOTIONS.map((slide, idx) => {
@@ -84,20 +85,24 @@ export default function PromotionSection() {
                     aria-selected={isActive}
                     aria-label={`Go to slide ${idx + 1}: ${slide.projectTitle}`}
                     onClick={() => setActiveSlide(idx)}
-                    className={cn(
-                      'h-1.5 rounded-none transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-greyon-primary',
-                      isActive
-                        ? 'w-8 bg-greyon-primary'
-                        : 'w-2 bg-greyon-stone/80 hover:bg-greyon-ink/40'
-                    )}
-                  />
+                    className="min-h-[44px] px-1.5 flex items-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#8A6518]"
+                  >
+                    <span
+                      className={cn(
+                        'block h-1.5 rounded-none transition-all duration-300',
+                        isActive
+                          ? 'w-8 bg-[#8A6518]'
+                          : 'w-2.5 bg-stone-300 hover:bg-stone-600'
+                      )}
+                    />
+                  </button>
                 )
               })}
             </div>
           </div>
 
-          {/* Right Panel: Photographic Framing (Aspect 16/10 landscape or 4/5 portrait) */}
-          <div className="relative w-full md:col-span-6 lg:col-span-6 min-h-[380px] sm:min-h-[460px] md:min-h-[540px] overflow-hidden bg-greyon-dark border-t md:border-t-0 md:border-l border-greyon-stone/40">
+          {/* Right Panel (7 cols): Commanding Architectural Photography */}
+          <div className="relative w-full lg:col-span-7 aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[480px] xl:min-h-[540px] overflow-hidden bg-[#1C1917] border-t lg:border-t-0 lg:border-l border-stone-300/80">
             <AnimatePresence mode="wait">
               <motion.img
                 key={currentSlide.id}
@@ -111,7 +116,7 @@ export default function PromotionSection() {
                 loading="lazy"
               />
             </AnimatePresence>
-            <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark/40 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
           </div>
         </div>
       </div>

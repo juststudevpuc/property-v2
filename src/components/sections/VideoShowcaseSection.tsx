@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { cn } from '@/lib/utils'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 
 interface VideoShowcaseSectionProps {
   src?: string
@@ -28,25 +29,25 @@ export default function VideoShowcaseSection({
 
   return (
     <section
-      className={cn('relative w-full bg-greyon-cream py-16 sm:py-20 md:py-18 ', className)}
+      className={cn('relative w-full bg-[#faf8f6]', EDITORIAL_SECTION, className)}
       aria-label={ariaLabel}
     >
-      <div className="container-site">
+      <div className={EDITORIAL_CONTAINER}>
         {/* Editorial Film Header */}
-        <div className="max-w-2xl mb-8 sm:mb-10">
+        <div className="max-w-xl mb-8 sm:mb-10">
           <div className="flex items-center gap-3 mb-2.5">
-            <span className="w-8 h-[1px] bg-greyon-gold-deep" />
-            <span className="text-xs uppercase tracking-[0.25em] text-greyon-gold-deep font-medium">
+            <span className="w-8 h-[1px] bg-[#8A6518]" />
+            <span className="text-xs uppercase tracking-[0.25em] text-[#8A6518] font-semibold">
               CINEMATIC ESSAY
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-greyon-ink tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-normal text-stone-900 tracking-tight">
             {ariaLabel}
           </h2>
         </div>
 
         {/* Framed Architectural Video Player */}
-        <div className="relative w-full aspect-[16/9] lg:aspect-[21/9] rounded-none overflow-hidden border border-greyon-stone/50 bg-greyon-dark shadow-none">
+        <div className="relative w-full aspect-[16/10] lg:aspect-[21/9] rounded-none overflow-hidden border border-stone-300/70 bg-[#1C1917] shadow-none">
           <video
             ref={videoRef}
             autoPlay
@@ -62,12 +63,12 @@ export default function VideoShowcaseSection({
             Your browser does not support HTML5 video playback.
           </video>
 
-          {/* Subtle Ambient Contrast Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark/60 via-transparent to-transparent pointer-events-none" />
+          {/* Multi-stop Contrast Scrim */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/20 pointer-events-none" />
 
           {/* Clean Play Indicator Badge in corner */}
-          <div className="absolute bottom-5 left-5 sm:bottom-7 sm:left-7 z-10 flex items-center gap-3 backdrop-blur-md bg-greyon-dark/50 px-4 py-2 rounded-none border border-white/15 text-white/90 text-xs tracking-widest uppercase shadow-none">
-            <span className="w-2 h-2 rounded-full bg-greyon-gold animate-pulse" />
+          <div className="hidden sm:flex absolute bottom-5 left-5 sm:bottom-7 sm:left-7 z-10 items-center gap-3 backdrop-blur-md bg-[#1C1917]/75 px-4 py-2 rounded-none border border-white/20 text-[#FAF8F6] text-xs tracking-widest uppercase shadow-none">
+            <span className="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse" />
             <span>4K CINEMATIC ATMOSPHERE</span>
           </div>
         </div>

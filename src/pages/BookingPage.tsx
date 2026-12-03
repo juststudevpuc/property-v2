@@ -13,6 +13,7 @@ import {
   type HotelSanctuary,
   type AccommodationItem,
 } from '@/data/hotels'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -216,8 +217,8 @@ export default function BookingPage() {
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-greyon-gold/20">
       
       {/* ── 1. Centered Editorial Header ───────────────────────────── */}
-      <section className="pt-32 sm:pt-40 md:pt-44 pb-12 sm:pb-16 border-b border-stone-300/60">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 border-b border-stone-300/60">
+        <div className={EDITORIAL_CONTAINER}>
           <motion.div
             variants={fadeUp}
             initial="hidden"
@@ -248,7 +249,7 @@ export default function BookingPage() {
       </section>
 
       {/* ── 2. Main Content: Form or Confirmation Receipt ──────────── */}
-      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 py-16 md:py-20">
+      <div className={`${EDITORIAL_CONTAINER} py-10 sm:py-12 lg:py-16`}>
         <AnimatePresence mode="wait">
           {!isSubmitted ? (
             /* ── Split 12-Column Reservation Dossier ────────────────── */
@@ -265,16 +266,11 @@ export default function BookingPage() {
               <div className="lg:col-span-7">
                 <form onSubmit={handleSubmit} className="space-y-14">
                   
-                  {/* ── STEP 01 // SELECT SANCTUARY & SUITE ─────────── */}
+                  {/* ── SELECT SANCTUARY & SUITE ─────────── */}
                   <div className="border-b border-stone-300/60 pb-12 space-y-8">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs text-[#c4a35a] font-medium tracking-widest">
-                        STEP 01 //
-                      </span>
-                      <h2 className="text-xs uppercase tracking-[0.25em] font-display text-stone-500 font-medium">
-                        Select Sanctuary &amp; Suite
-                      </h2>
-                    </div>
+                    <h2 className="text-xs uppercase tracking-[0.25em] font-display text-stone-500 font-medium">
+                      Select Sanctuary &amp; Suite
+                    </h2>
 
                     {/* Sanctuary Destination Dropdown */}
                     <div>
@@ -368,16 +364,11 @@ export default function BookingPage() {
 
                   </div>
 
-                  {/* ── STEP 02 // STAY DATES & GUESTS ──────────────── */}
+                  {/* ── STAY DATES & GUESTS ──────────────── */}
                   <div className="border-b border-stone-300/60 pb-12 space-y-8">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs text-[#c4a35a] font-medium tracking-widest">
-                        STEP 02 //
-                      </span>
-                      <h2 className="text-xs uppercase tracking-[0.25em] font-display text-stone-500 font-medium">
-                        Stay Dates &amp; Guests
-                      </h2>
-                    </div>
+                    <h2 className="text-xs uppercase tracking-[0.25em] font-display text-stone-500 font-medium">
+                      Stay Dates &amp; Guests
+                    </h2>
 
                     {/* Date Inputs */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -503,16 +494,11 @@ export default function BookingPage() {
 
                   </div>
 
-                  {/* ── STEP 03 // GUEST DETAILS & ARRIVAL ──────────── */}
+                  {/* ── GUEST DETAILS & ARRIVAL ──────────── */}
                   <div className="space-y-8">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs text-[#c4a35a] font-medium tracking-widest">
-                        STEP 03 //
-                      </span>
-                      <h2 className="text-xs uppercase tracking-[0.25em] font-display text-stone-500 font-medium">
-                        Guest Details &amp; Arrival
-                      </h2>
-                    </div>
+                    <h2 className="text-xs uppercase tracking-[0.25em] font-display text-stone-500 font-medium">
+                      Guest Details &amp; Arrival
+                    </h2>
 
                     {/* Title & Full Name */}
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-6">

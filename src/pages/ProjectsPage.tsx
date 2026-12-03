@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Link } from 'react-router-dom'
 import { fetchPublicProjects, type PublicProject } from '@/lib/api'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import ProjectCard from '@/components/shared/ProjectCard'
 
 const CATEGORIES = ['All Projects', 'Condominium', 'Detached House'] as const
 type Category = (typeof CATEGORIES)[number]
@@ -59,69 +60,64 @@ export default function ProjectsPage() {
   }, [activeCategory, projects])
 
   return (
-    <div className="min-h-screen bg-greyon-cream text-greyon-ink pt-32 sm:pt-40 pb-28 select-none">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+    <div className="bg-[#faf8f6] text-stone-900 pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 lg:pb-16 select-none">
+      <div className={EDITORIAL_CONTAINER}>
         
         {/* ── Page Header & Monograph Eyebrow ──────────────────── */}
-        <header className="border-b border-greyon-stone/40 pb-10 mb-14 sm:mb-20">
-          <p className="font-display text-xs tracking-[0.3em] uppercase text-greyon-gold-deep">
-            Portfolio Archive
-          </p>
-          <div className="mt-3 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-light tracking-tight text-greyon-ink">
+        <header className="border-b border-stone-300/80 pb-8 mb-10 lg:mb-14">
+          <div className="flex items-center gap-3 mb-2.5">
+            <span className="w-8 h-[1px] bg-[#8A6518]" />
+            <p className="font-display text-xs tracking-[0.28em] uppercase text-[#8A6518] font-semibold">
+              Portfolio Archive
+            </p>
+          </div>
+          <div className="mt-2 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-stone-900">
               Selected Residences
             </h1>
-            <p className="font-body italic text-greyon-muted text-sm sm:text-base max-w-md">
+            <p className="font-body text-stone-700 font-normal text-sm sm:text-base max-w-xl leading-relaxed">
               A curated collection of bespoke habitats defined by spatial purity, noble materials, and quiet distinction.
             </p>
           </div>
         </header>
 
         {/* ── Split Layout: Sticky Index + Exhibition Stack ────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start">
           
           {/* ── Left Sidebar (Editorial Category Menu) ─────────── */}
           <aside className="lg:col-span-3">
-            <div className="lg:sticky lg:top-40 flex flex-col items-start border-l border-greyon-stone/50 pl-6 space-y-6">
-              <nav className="flex flex-row lg:flex-col flex-wrap gap-4 lg:gap-5 w-full">
-                {CATEGORIES.map((cat, idx) => {
+            <div className="lg:sticky lg:top-28 flex flex-col items-start lg:border-l lg:border-stone-300/80 lg:pl-6">
+              <nav className="flex flex-row lg:flex-col flex-wrap gap-2.5 lg:gap-3 w-full" aria-label="Project categories">
+                {CATEGORIES.map((cat) => {
                   const isActive = activeCategory === cat
                   const count = categoryCounts[cat]
-                  const numStr = String(idx + 1).padStart(2, '0')
-                 
+
                   return (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setActiveCategory(cat)}
-                      className="group flex items-baseline justify-between w-full text-left py-1 focus:outline-none transition-all duration-300"
+                      className={`group flex items-center justify-between lg:w-full text-left px-3.5 py-2 lg:px-0 lg:py-2 min-h-[44px] border lg:border-0 lg:border-b transition-all duration-200 cursor-pointer focus:outline-none ${
+                        isActive
+                          ? 'bg-white lg:bg-transparent border-[#8A6518] lg:border-[#8A6518]'
+                          : 'bg-white/60 lg:bg-transparent border-stone-300 lg:border-stone-200/80 hover:border-[#8A6518]/60'
+                      }`}
                     >
-                      <div className="flex items-baseline space-x-3">
-                        <span
-                          className={`font-display text-xs tracking-wider transition-colors duration-300 ${
-                            isActive
-                              ? 'text-greyon-gold-deep font-medium'
-                              : 'text-greyon-stone group-hover:text-greyon-muted'
-                          }`}
-                        >
-                          {numStr}
-                        </span>
-                        <span
-                          className={`font-display text-xl sm:text-2xl font-light tracking-tight transition-all duration-300 ${
-                            isActive
-                              ? 'text-greyon-ink font-normal translate-x-1'
-                              : 'text-greyon-muted/60 group-hover:text-greyon-ink'
-                          }`}
-                        >
-                          {cat}
-                        </span>
-                      </div>
+                      <span
+                        className={`font-display text-sm sm:text-base lg:text-xl tracking-tight transition-colors duration-200 ${
+                          isActive
+                            ? 'text-[#8A6518] font-semibold'
+                            : 'text-stone-700 font-normal group-hover:text-stone-900'
+                        }`}
+                      >
+                        {cat}
+                      </span>
 
                       <span
-                        className={`font-display text-xs tracking-widest transition-colors duration-300 pl-4 ${
+                        className={`font-display text-xs tracking-widest transition-colors duration-200 pl-3 ${
                           isActive
-                            ? 'text-greyon-gold-deep'
-                            : 'text-greyon-stone group-hover:text-greyon-muted'
+                            ? 'text-[#8A6518] font-semibold'
+                            : 'text-stone-600 font-normal group-hover:text-stone-900'
                         }`}
                       >
                         ({loading ? '—' : count})
@@ -136,11 +132,11 @@ export default function ProjectsPage() {
           {/* ── Right Column (Sharp Monolith Project Exhibition) ── */}
           <main className="lg:col-span-9">
             {error && (
-              <div className="p-8 border border-red-200 bg-red-50/50 text-center mb-10">
-                <p className="text-sm text-red-800 mb-4">{error}</p>
+              <div className="p-8 border border-red-300 bg-red-50/70 text-center mb-10 rounded-none">
+                <p className="text-sm text-red-800 font-normal mb-4">{error}</p>
                 <button
                   onClick={loadProjects}
-                  className="px-6 py-2.5 bg-[#18392f] text-white text-xs uppercase tracking-widest hover:bg-[#18392f]/90 transition-colors"
+                  className="min-h-[44px] px-6 py-2.5 bg-[#1C1917] text-white text-xs uppercase tracking-widest font-semibold hover:bg-[#8A6518] transition-colors cursor-pointer rounded-none"
                 >
                   Retry Connection
                 </button>
@@ -148,21 +144,18 @@ export default function ProjectsPage() {
             )}
 
             {loading ? (
-              <div className="flex flex-col space-y-12 sm:space-y-16">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-8">
                 {[1, 2, 3].map((n) => (
-                  <div key={n} className="animate-pulse">
-                    <div className="aspect-[16/10] sm:aspect-[16/9] w-full bg-stone-200" />
-                    <div className="mt-4 space-y-2">
-                      <div className="h-6 w-1/3 bg-stone-200" />
-                      <div className="h-4 w-1/2 bg-stone-200" />
-                    </div>
-                  </div>
+                  <div
+                    key={n}
+                    className="animate-pulse min-h-[380px] sm:min-h-[420px] lg:min-h-[460px] bg-stone-200 border border-stone-300/70"
+                  />
                 ))}
               </div>
             ) : (
-              <motion.div layout className="flex flex-col space-y-12 sm:space-y-16">
+              <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-8">
                 <AnimatePresence mode="popLayout">
-                  {filteredProjects.map((project, idx) => (
+                  {filteredProjects.map((project) => (
                     <motion.article
                       key={project.id || project.slug}
                       layout
@@ -170,64 +163,13 @@ export default function ProjectsPage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.98 }}
                       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                      className="group relative"
+                      className="h-full"
                     >
-                      <Link
-                        to={`/project/${project.slug || project.id}`}
-                        className="block focus:outline-none"
-                      >
-                        {/* Image Canvas with Crisp Geometry */}
-                        <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-none bg-greyon-sand border border-greyon-stone/30">
-                          <img
-                            src={project.coverImage || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80'}
-                            alt={project.name}
-                            loading="lazy"
-                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                          />
-
-                          {/* Quiet Vignette Overlay */}
-                          <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark/80 via-greyon-dark/20 to-transparent opacity-75 transition-opacity duration-500 group-hover:opacity-90" />
-
-                          {/* Top Metadata Bar */}
-                          <div className="absolute top-6 left-6 right-6 sm:top-8 sm:left-8 sm:right-8 flex items-center justify-between text-white/80 pointer-events-none">
-                            <span className="font-display text-xs tracking-[0.25em] uppercase text-greyon-gold">
-                              Residences — {String(idx + 1).padStart(2, '0')}
-                            </span>
-                            <span className="font-display text-xs tracking-widest uppercase text-white/70">
-                              {project.category || (isDetachedHouse(project) ? 'Detached House' : 'Condominium')}
-                            </span>
-                          </div>
-
-                          {/* Bottom Editorial Caption */}
-                          <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8 z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
-                            <div className="max-w-xl">
-                              <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight leading-tight">
-                                {project.name}
-                              </h2>
-                              {project.tagline && (
-                                <p className="mt-2 font-body italic text-xs sm:text-sm text-greyon-sand/85 font-light leading-relaxed">
-                                  {project.tagline}
-                                </p>
-                              )}
-                              {project.startingPrice && (
-                                <p className="mt-1 font-mono text-xs text-greyon-gold tracking-wider">
-                                  Starts from {project.startingPrice}
-                                </p>
-                              )}
-                            </div>
-
-                            {/* Hover Trigger Cue */}
-                            <div className="inline-flex items-center space-x-2 border-b border-greyon-gold/50 pb-1 self-start md:self-end">
-                              <span className="font-display text-xs tracking-widest uppercase text-white group-hover:text-greyon-gold transition-colors duration-300">
-                                Explore Residence
-                              </span>
-                              <span className="text-greyon-gold text-sm transition-transform duration-300 group-hover:translate-x-1">
-                                →
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
+                      <ProjectCard
+                        project={project}
+                        headingAs="h2"
+                        className="h-full"
+                      />
                     </motion.article>
                   ))}
                 </AnimatePresence>
@@ -235,8 +177,8 @@ export default function ProjectsPage() {
             )}
 
             {!loading && filteredProjects.length === 0 && (
-              <div className="py-28 text-center border border-greyon-stone/40 bg-white/40">
-                <p className="font-display text-xs tracking-[0.25em] uppercase text-greyon-muted">
+              <div className="py-16 px-6 text-center border border-stone-300/80 bg-white">
+                <p className="font-display text-xs tracking-[0.25em] uppercase text-stone-600 font-medium">
                   No residences cataloged in this classification.
                 </p>
               </div>

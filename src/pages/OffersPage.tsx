@@ -5,6 +5,7 @@ import { ArrowRight, X, Check } from 'lucide-react'
 import { OFFERS, FEATURED_OFFER, OFFER_CATEGORIES } from '@/data/offers'
 import type { Offer } from '@/types'
 import { cn } from '@/lib/utils'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 type Category = (typeof OFFER_CATEGORIES)[number]
 
@@ -198,8 +199,8 @@ export default function OffersPage() {
   const countLabel = String(filteredOffers.length).padStart(2, '0')
 
   return (
-    <div className="min-h-screen bg-greyon-cream text-greyon-ink pt-32 sm:pt-40 pb-0 select-none">
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-16">
+    <div className="min-h-screen bg-greyon-cream text-greyon-ink pt-24 sm:pt-28 lg:pt-32 pb-0 select-none">
+      <div className={EDITORIAL_CONTAINER}>
 
         {/* ── A. Editorial Hero Header ────────────────────────── */}
         <motion.section
@@ -207,7 +208,7 @@ export default function OffersPage() {
           initial="hidden"
           animate="visible"
           aria-label="Offers introduction"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end pb-16 sm:pb-20 border-b border-greyon-stone/40"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end pb-10 sm:pb-12 lg:pb-16 border-b border-greyon-stone/40"
         >
           <div className="lg:col-span-7">
             <motion.div variants={fadeUp}>
@@ -241,7 +242,7 @@ export default function OffersPage() {
           whileInView="visible"
           viewport={{ once: true, margin: '-80px' }}
           aria-label="Featured flagship package"
-          className="py-16 sm:py-20 border-b border-greyon-stone/40"
+          className="py-10 sm:py-12 lg:py-16 border-b border-greyon-stone/40"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
             {/* Media */}
@@ -310,7 +311,7 @@ export default function OffersPage() {
         </motion.section>
 
         {/* ── C. Category Filter Bar ──────────────────────────── */}
-        <div id="offers-collection" className="scroll-mt-32 pt-16 sm:pt-20">
+        <div id="offers-collection" className="scroll-mt-32 pt-10 sm:pt-12 lg:pt-16">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-greyon-stone/40 mb-10 sm:mb-12">
             <nav
               className="flex flex-wrap items-center gap-x-7 gap-y-3 sm:gap-x-9"
@@ -354,7 +355,7 @@ export default function OffersPage() {
           </div>
 
           {/* ── D. Offers Collection Grid ─────────────────────── */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14 pb-24 sm:pb-28">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 pb-10 sm:pb-12 lg:pb-16">
             <AnimatePresence mode="popLayout">
               {filteredOffers.map((offer) => (
                 <motion.article
@@ -453,7 +454,7 @@ export default function OffersPage() {
 
       {/* ── F. Bespoke Advisory CTA ───────────────────────────-- */}
       <section className="bg-greyon-dark text-white" aria-label="Bespoke advisory">
-        <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-16 py-20 sm:py-28">
+        <div className={`${EDITORIAL_CONTAINER} py-10 sm:py-12 lg:py-16`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-end">
             <div className="lg:col-span-7">
               <Eyebrow tone="light">Bespoke Arrangements</Eyebrow>

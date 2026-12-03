@@ -19,6 +19,7 @@ import {
   submitGuestFeedback,
   type PublicFeedbackItem,
 } from '@/lib/api'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -250,7 +251,7 @@ export default function FeedbackPage() {
   return (
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-[#c4a35a]/20">
       {/* ── A. Centered Editorial Header ───────────────────────────── */}
-      <section className="pt-32 sm:pt-40 md:pt-44 pb-12 md:pb-16 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className={`pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 ${EDITORIAL_CONTAINER}`}>
         <motion.div
           variants={fadeUp}
           initial="hidden"
@@ -277,7 +278,7 @@ export default function FeedbackPage() {
       </section>
 
       {/* ── B. 12-Column Split Layout ──────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-6 md:px-12 pb-24 md:pb-32">
+      <section className={`${EDITORIAL_CONTAINER} pb-10 sm:pb-12 lg:pb-16`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* ── Left Column (5 Cols) — Published Reflections ───────── */}
           <div className="lg:col-span-5 space-y-8">

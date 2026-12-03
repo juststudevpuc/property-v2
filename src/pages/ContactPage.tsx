@@ -18,6 +18,7 @@ import {
   HelpCircle,
   ChevronDown,
 } from 'lucide-react'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 const TABS = ['GENERAL', 'LAND PROPOSAL', 'PRODUCT PROPOSAL', 'CAREERS'] as const
 type TabType = (typeof TABS)[number]
@@ -221,7 +222,7 @@ export default function ContactPage() {
           }}
         />
 
-        <div className="relative max-w-7xl mx-auto px-6 md:px-12">
+        <div className={`relative ${EDITORIAL_CONTAINER}`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             {/* Hero Left: Intro Copy & CTAs */}
             <motion.div
@@ -339,7 +340,7 @@ export default function ContactPage() {
       {/* ── 2. CONVERSATION FORM + 2x2 ADDITIONAL OPTIONS ────────────── */}
       <section
         id="contact-form-section"
-        className="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 scroll-mt-24"
+        className={`${EDITORIAL_CONTAINER} py-10 sm:py-12 lg:py-16 scroll-mt-24`}
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Left Column: 2-Step Conversation Form Card */}
@@ -884,7 +885,7 @@ export default function ContactPage() {
       {/* ── 3. MODERN GREYON GRADIENT FAQ / HELP CTA BANNER ──────────── */}
       <section
         id="contact-faq-banner"
-        className="max-w-7xl mx-auto px-6 md:px-12 pb-20 md:pb-28"
+        className={`${EDITORIAL_CONTAINER} pb-10 sm:pb-12 lg:pb-16`}
       >
         <div
           className={`relative overflow-hidden rounded-2xl ${GREYON_BANNER_GRADIENT} border border-[#c4a35a]/25 p-8 sm:p-10 md:p-12 text-white`}

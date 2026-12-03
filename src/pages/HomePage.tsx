@@ -84,8 +84,7 @@ export default function HomePage() {
   }, [loadProjects, loadNews])
 
   return (
-    // <div className="min-h-screen bg-greyon-cream bg-white text-greyon-ink selection:bg-greyon-gold/20 selection:text-greyon-dark font-sans">
-      <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-greyon-gold/20 selection:text-greyon-dark font-sans">
+    <div className="bg-[#faf8f6] text-stone-900 selection:bg-[#8A6518]/15 selection:text-stone-900 font-sans">
       <HeroSection />
       <VideoShowcaseSection />
       <ProjectsSlider

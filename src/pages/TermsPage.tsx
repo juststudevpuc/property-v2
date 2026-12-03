@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { motion, type Variants } from 'framer-motion'
 import { Printer, ArrowRight, ShieldCheck, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -109,8 +110,8 @@ export default function TermsPage() {
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-greyon-gold/20">
       
       {/* ── 1. Centered Legal Header ───────────────────────────────── */}
-      <section className="pt-32 sm:pt-40 md:pt-44 pb-14 md:pb-16 border-b border-stone-300/60">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 border-b border-stone-300/60">
+        <div className={EDITORIAL_CONTAINER}>
           <motion.div
             variants={fadeUp}
             initial="hidden"
@@ -147,7 +148,7 @@ export default function TermsPage() {
       </section>
 
       {/* ── 2. 12-Column Split Legal Monograph Layout ───────────────── */}
-      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 py-16 md:py-24">
+      <div className={`${EDITORIAL_CONTAINER} py-10 sm:py-12 lg:py-16`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           
           {/* ── Left Column: Sticky Document Index (4 Cols) ─────────── */}
@@ -175,9 +176,6 @@ export default function TermsPage() {
                           : 'border-l-2 border-transparent text-stone-500 hover:text-greyon-ink'
                       )}
                     >
-                      <span className="font-mono text-[10px] text-[#c4a35a] mr-2">
-                        {section.num} //
-                      </span>
                       <span>{section.label}</span>
                     </button>
                   )
@@ -238,14 +236,9 @@ export default function TermsPage() {
             {/* ── SECTION 01: TERMS OF USE ─────────────────────────── */}
             <article id="terms-of-use" className="border-b border-stone-300/60 pb-16">
               
-              <div className="flex items-center gap-2 mb-2">
-                <span className="font-mono text-xs text-[#c4a35a] font-medium tracking-widest">
-                  SECTION 01 //
-                </span>
-                <span className="text-xs uppercase tracking-[0.25em] font-display text-stone-400 font-medium">
-                  General Governance
-                </span>
-              </div>
+              <span className="text-xs uppercase tracking-[0.25em] font-display text-stone-400 font-medium block mb-2">
+                General Governance
+              </span>
 
               <h2 className="font-display text-2xl sm:text-3xl font-light text-greyon-ink tracking-tight mb-8">
                 Terms of Use &amp; Intellectual Property
@@ -335,14 +328,9 @@ export default function TermsPage() {
             {/* ── SECTION 02: RESERVATIONS & CANCELLATION ──────────── */}
             <article id="reservations" className="border-b border-stone-300/60 pb-16">
               
-              <div className="flex items-center gap-2 mb-2">
-                <span className="font-mono text-xs text-[#c4a35a] font-medium tracking-widest">
-                  SECTION 02 //
-                </span>
-                <span className="text-xs uppercase tracking-[0.25em] font-display text-stone-400 font-medium">
-                  Hospitality Protocols
-                </span>
-              </div>
+              <span className="text-xs uppercase tracking-[0.25em] font-display text-stone-400 font-medium block mb-2">
+                Hospitality Protocols
+              </span>
 
               <h2 className="font-display text-2xl sm:text-3xl font-light text-greyon-ink tracking-tight mb-8">
                 Sanctuary Reservations &amp; Cancellation Policy
@@ -459,14 +447,9 @@ export default function TermsPage() {
             {/* ── SECTION 03: PRIVACY & GUEST DISCRETION ───────────── */}
             <article id="privacy" className="border-b border-stone-300/60 pb-16">
               
-              <div className="flex items-center gap-2 mb-2">
-                <span className="font-mono text-xs text-[#c4a35a] font-medium tracking-widest">
-                  SECTION 03 //
-                </span>
-                <span className="text-xs uppercase tracking-[0.25em] font-display text-stone-400 font-medium">
-                  Data Stewardship
-                </span>
-              </div>
+              <span className="text-xs uppercase tracking-[0.25em] font-display text-stone-400 font-medium block mb-2">
+                Data Stewardship
+              </span>
 
               <h2 className="font-display text-2xl sm:text-3xl font-light text-greyon-ink tracking-tight mb-8">
                 Privacy Policy &amp; Guest Discretion
@@ -537,14 +520,9 @@ export default function TermsPage() {
             {/* ── SECTION 04: COOKIE & DIGITAL GOVERNANCE ──────────── */}
             <article id="cookies" className="pb-12">
               
-              <div className="flex items-center gap-2 mb-2">
-                <span className="font-mono text-xs text-[#c4a35a] font-medium tracking-widest">
-                  SECTION 04 //
-                </span>
-                <span className="text-xs uppercase tracking-[0.25em] font-display text-stone-400 font-medium">
-                  Digital Stewardship
-                </span>
-              </div>
+              <span className="text-xs uppercase tracking-[0.25em] font-display text-stone-400 font-medium block mb-2">
+                Digital Stewardship
+              </span>
 
               <h2 className="font-display text-2xl sm:text-3xl font-light text-greyon-ink tracking-tight mb-8">
                 Cookie &amp; Digital Governance

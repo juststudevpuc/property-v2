@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Mail,
 } from 'lucide-react'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -428,8 +429,8 @@ export default function MediaPage() {
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-greyon-gold/20">
       
       {/* ── 1. Centered Editorial Header & Authorship Protocol ─────── */}
-      <section className="pt-32 sm:pt-40 md:pt-44 pb-14 md:pb-20">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12">
+        <div className={EDITORIAL_CONTAINER}>
           <motion.div
             variants={fadeUp}
             initial="hidden"
@@ -471,7 +472,7 @@ export default function MediaPage() {
 
       {/* ── 2. Sticky Property Filter Bar ──────────────────────────── */}
       <section className="sticky top-20 z-30 bg-[#faf8f6]/95 backdrop-blur-md border-y border-stone-300/60 py-3.5 transition-all shadow-none">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className={`${EDITORIAL_CONTAINER} flex flex-col sm:flex-row items-center justify-between gap-4`}>
           
           {/* Property Tabs */}
           <div className="flex items-center space-x-2 sm:space-x-6 overflow-x-auto w-full sm:w-auto scrollbar-none py-1">
@@ -517,7 +518,7 @@ export default function MediaPage() {
       </section>
 
       {/* ── 3. Property Press Kits & Brand Monographs ──────────────── */}
-      <section className="py-16 md:py-24 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className={`py-10 sm:py-12 lg:py-16 ${EDITORIAL_CONTAINER}`}>
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -633,8 +634,8 @@ export default function MediaPage() {
       </section>
 
       {/* ── 4. High-Res Archival Photography Bank ──────────────────── */}
-      <section className="py-20 md:py-28 border-t border-stone-300/60 bg-[#f7f5f2]/70">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="py-10 sm:py-12 lg:py-16 border-t border-stone-300/60 bg-[#f7f5f2]/70">
+        <div className={EDITORIAL_CONTAINER}>
           
           {/* Header */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
@@ -752,7 +753,7 @@ export default function MediaPage() {
       </section>
 
       {/* ── 5. Accolades & Global Recognition Ledger ───────────────── */}
-      <section className="py-20 md:py-28 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className={`py-10 sm:py-12 lg:py-16 ${EDITORIAL_CONTAINER}`}>
         
         {/* Header */}
         <div className="max-w-3xl mb-12">
@@ -803,8 +804,8 @@ export default function MediaPage() {
       </section>
 
       {/* ── 6. Global PR Contacts & Location Shoot Request Desk ────── */}
-      <section className="py-20 md:py-28 border-t border-stone-300/60 bg-[#f7f5f2]/50">
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+      <section className="py-10 sm:py-12 lg:py-16 border-t border-stone-300/60 bg-[#f7f5f2]/50">
+        <div className={EDITORIAL_CONTAINER}>
           
           <div className="max-w-3xl mb-12">
             <div className="flex items-center gap-3 mb-3">

@@ -35,11 +35,10 @@ export const ServiceLivePreview: React.FC<ServiceLivePreviewProps> = ({ item }) 
             </span>
           </div>
           <span
-            className={`text-[10px] uppercase tracking-widest px-2 py-0.5 font-medium ${
-              item.is_published
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-stone-100 text-stone-500 border border-stone-200'
-            }`}
+            className={`text-[10px] uppercase tracking-widest px-2 py-0.5 font-medium ${item.is_published
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+              : 'bg-stone-100 text-stone-500 border border-stone-200'
+              }`}
           >
             {item.is_published ? 'Published' : 'Draft'}
           </span>
@@ -159,11 +158,10 @@ export const ServiceLivePreview: React.FC<ServiceLivePreviewProps> = ({ item }) 
           {item.tab_name || 'PROTOCOL 01 // SUBSIDIARY'}
         </span>
         <span
-          className={`text-[10px] uppercase tracking-widest px-2 py-0.5 font-medium ${
-            item.is_published
-              ? 'bg-[#18392f] text-emerald-200 border border-emerald-700/50'
-              : 'bg-stone-800 text-stone-400 border border-stone-700'
-          }`}
+          className={`text-[10px] uppercase tracking-widest px-2 py-0.5 font-medium ${item.is_published
+            ? 'bg-[#18392f] text-emerald-200 border border-emerald-700/50'
+            : 'bg-stone-800 text-stone-400 border border-stone-700'
+            }`}
         >
           {item.is_published ? 'Published' : 'Draft'}
         </span>
