@@ -57,7 +57,6 @@ export default function ProjectsSlider({
   const updateScrollButtons = () => {
     if (!trackRef.current) return
     const { scrollLeft, scrollWidth, clientWidth } = trackRef.current
-    // Small threshold (4px) to account for fractional subpixel rendering
     setCanScrollPrev(scrollLeft > 4)
     setCanScrollNext(scrollLeft + clientWidth < scrollWidth - 4)
   }
@@ -76,7 +75,7 @@ export default function ProjectsSlider({
     if (!trackRef.current) return
     const cardEl = trackRef.current.firstElementChild as HTMLElement | null
     const cardWidth = cardEl ? cardEl.offsetWidth : 360
-    const gap = window.innerWidth >= 640 ? 32 : 24
+    const gap = window.innerWidth >= 1024 ? 32 : 24
     const scrollAmount = cardWidth + gap
 
     trackRef.current.scrollBy({
@@ -153,18 +152,18 @@ export default function ProjectsSlider({
         </div>
       </div>
 
-      {/* ── Responsive Grid (Mobile/Tablet) & Horizontal Track (Desktop) ── */}
+      {/* ── 2-Column Compact Grid (Mobile/Tablet) & Horizontal Track (Desktop) ── */}
       <div className={EDITORIAL_CONTAINER}>
         <div
           ref={trackRef}
           onScroll={updateScrollButtons}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:flex lg:flex-nowrap lg:gap-8 lg:overflow-x-auto lg:scroll-smooth lg:snap-x lg:snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:pb-4"
+          className="grid grid-cols-2 gap-3 sm:gap-5 md:gap-6 lg:flex lg:flex-nowrap lg:gap-8 lg:overflow-x-auto lg:scroll-smooth lg:snap-x lg:snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:pb-4"
         >
           {loading ? (
-            Array.from({ length: 3 }).map((_, idx) => (
+            Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="animate-pulse min-h-[380px] sm:min-h-[420px] lg:min-h-[460px] lg:shrink-0 lg:w-[calc((100%-2rem)/2)] xl:w-[calc((100%-4rem)/3)] bg-stone-200 border border-stone-300/70"
+                className="min-w-0 animate-pulse aspect-[4/5] sm:aspect-[4/4] md:aspect-auto md:min-h-[420px] lg:min-h-[460px] lg:shrink-0 lg:w-[calc((100%-2rem)/2)] xl:w-[calc((100%-4rem)/3)] bg-stone-200 border border-stone-300/70"
               />
             ))
           ) : propError ? (
@@ -190,9 +189,14 @@ export default function ProjectsSlider({
             projects.map((project) => (
               <div
                 key={project.id || project.slug}
-                className="h-full lg:shrink-0 lg:w-[calc((100%-2rem)/2)] xl:w-[calc((100%-4rem)/3)] lg:snap-start"
+                className="h-full min-w-0 lg:shrink-0 lg:w-[calc((100%-2rem)/2)] xl:w-[calc((100%-4rem)/3)] lg:snap-start"
               >
-                <ProjectCard project={project} headingAs="h3" className="h-full" />
+                <ProjectCard
+                  project={project}
+                  headingAs="h3"
+                  compactMobile
+                  className="h-full"
+                />
               </div>
             ))
           )}

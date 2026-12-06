@@ -85,9 +85,12 @@ export default function ProjectsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start">
           
           {/* ── Left Sidebar (Editorial Category Menu) ─────────── */}
-          <aside className="lg:col-span-3">
-            <div className="lg:sticky lg:top-28 flex flex-col items-start lg:border-l lg:border-stone-300/80 lg:pl-6">
-              <nav className="flex flex-row lg:flex-col flex-wrap gap-2.5 lg:gap-3 w-full" aria-label="Project categories">
+          <aside className="lg:col-span-3 min-w-0">
+            <div className="lg:sticky lg:top-28 flex flex-col items-start lg:border-l lg:border-stone-300/80 lg:pl-6 w-full">
+              <nav
+                className="flex flex-row lg:flex-col flex-nowrap lg:flex-wrap gap-2 lg:gap-3 w-full overflow-x-auto lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1 lg:pb-0"
+                aria-label="Project categories"
+              >
                 {CATEGORIES.map((cat) => {
                   const isActive = activeCategory === cat
                   const count = categoryCounts[cat]
@@ -97,14 +100,14 @@ export default function ProjectsPage() {
                       key={cat}
                       type="button"
                       onClick={() => setActiveCategory(cat)}
-                      className={`group flex items-center justify-between lg:w-full text-left px-3.5 py-2 lg:px-0 lg:py-2 min-h-[44px] border lg:border-0 lg:border-b transition-all duration-200 cursor-pointer focus:outline-none ${
+                      className={`group shrink-0 whitespace-nowrap flex items-center justify-between lg:w-full text-left px-2.5 py-1.5 text-[11px] lg:px-0 lg:py-2 lg:min-h-[44px] border lg:border-0 lg:border-b transition-all duration-200 cursor-pointer focus:outline-none ${
                         isActive
                           ? 'bg-white lg:bg-transparent border-[#8A6518] lg:border-[#8A6518]'
                           : 'bg-white/60 lg:bg-transparent border-stone-300 lg:border-stone-200/80 hover:border-[#8A6518]/60'
                       }`}
                     >
                       <span
-                        className={`font-display text-sm sm:text-base lg:text-xl tracking-tight transition-colors duration-200 ${
+                        className={`font-display text-[11px] sm:text-xs lg:text-xl tracking-tight transition-colors duration-200 ${
                           isActive
                             ? 'text-[#8A6518] font-semibold'
                             : 'text-stone-700 font-normal group-hover:text-stone-900'
@@ -114,7 +117,7 @@ export default function ProjectsPage() {
                       </span>
 
                       <span
-                        className={`font-display text-xs tracking-widest transition-colors duration-200 pl-3 ${
+                        className={`font-display text-[11px] lg:text-xs tracking-widest transition-colors duration-200 pl-1.5 lg:pl-3 ${
                           isActive
                             ? 'text-[#8A6518] font-semibold'
                             : 'text-stone-600 font-normal group-hover:text-stone-900'
@@ -130,7 +133,7 @@ export default function ProjectsPage() {
           </aside>
 
           {/* ── Right Column (Sharp Monolith Project Exhibition) ── */}
-          <main className="lg:col-span-9">
+          <main className="lg:col-span-9 min-w-0">
             {error && (
               <div className="p-8 border border-red-300 bg-red-50/70 text-center mb-10 rounded-none">
                 <p className="text-sm text-red-800 font-normal mb-4">{error}</p>
@@ -144,36 +147,37 @@ export default function ProjectsPage() {
             )}
 
             {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-8">
-                {[1, 2, 3].map((n) => (
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 md:gap-6 lg:grid-cols-1 lg:gap-8">
+                {[1, 2, 3, 4].map((n) => (
                   <div
                     key={n}
-                    className="animate-pulse min-h-[380px] sm:min-h-[420px] lg:min-h-[460px] bg-stone-200 border border-stone-300/70"
+                    className="min-w-0 animate-pulse aspect-[4/5] sm:aspect-[4/4] md:aspect-auto md:min-h-[420px] lg:min-h-[460px] bg-stone-200 border border-stone-300/70"
                   />
                 ))}
               </div>
             ) : (
-              <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-8">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 md:gap-6 lg:grid-cols-1 lg:gap-8">
                 <AnimatePresence mode="popLayout">
                   {filteredProjects.map((project) => (
                     <motion.article
                       key={project.id || project.slug}
-                      layout
+                      layout="position"
                       initial={{ opacity: 0, y: 24 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.98 }}
                       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                      className="h-full"
+                      className="h-full min-w-0"
                     >
                       <ProjectCard
                         project={project}
                         headingAs="h2"
+                        compactMobile
                         className="h-full"
                       />
                     </motion.article>
                   ))}
                 </AnimatePresence>
-              </motion.div>
+              </div>
             )}
 
             {!loading && filteredProjects.length === 0 && (

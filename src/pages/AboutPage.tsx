@@ -24,7 +24,7 @@ const ABOUT_TABS: AboutTab[] = [
     title: 'Crafting Habitats Where Architecture Meets The Human Soul',
     image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85',
     description: [
-      'Established to redefine modern sanctuary living, GREYON dedicates itself to architectural purity. With a resident-first philosophy, we craft spaces that balance quiet innovation with timeless human connection.',
+      'Established to redefine modern sanctuary living, Schneitec Property dedicates itself to architectural purity. With a resident-first philosophy, we craft spaces that balance quiet innovation with timeless human connection.',
       'We reject repetitive development formulas to champion bespoke spaces centered on spatial clarity, acoustic calm, and enduring architectural distinction.',
     ],
   },
@@ -135,33 +135,64 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-greyon-cream text-greyon-ink selection:bg-greyon-gold/20 selection:text-greyon-ink">
       {/* ── 1. Interactive Monograph Hero ──────────────────────── */}
-      <section className="relative min-h-[92vh] w-full flex items-center overflow-hidden bg-greyon-dark">
+      <section className="relative min-h-[560px] h-auto pt-24 pb-12 md:min-h-[620px] md:py-28 lg:min-h-[92vh] w-full flex items-center bg-greyon-dark">
         {/* Photographic Canvas with Subtle Zoom on Switch */}
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={currentTab.id}
-            src={currentTab.image}
-            alt={currentTab.title}
-            initial={{ opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-0 object-cover w-full h-full pointer-events-none"
-          />
-        </AnimatePresence>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={currentTab.id}
+              src={currentTab.image}
+              alt={currentTab.title}
+              initial={{ opacity: 0, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full h-full object-cover"
+            />
+          </AnimatePresence>
 
-        {/* Ambient Overlays */}
-        <div className="absolute inset-0 bg-greyon-dark/55 backdrop-blur-[1px] pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark via-transparent to-greyon-dark/40 pointer-events-none" />
+          {/* Ambient Overlays */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/65 to-black/45" />
+        </div>
 
         {/* Hero Grid Container */}
-        <div className={`relative z-10 ${EDITORIAL_CONTAINER} py-20 sm:py-24 lg:py-28`}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* Left Column: Refined Index Selector */}
-            <div className="relative lg:col-span-4 flex flex-col space-y-2 pl-6">
-              <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 bottom-0 w-px bg-white/20" />
+        <div className={`relative z-10 ${EDITORIAL_CONTAINER}`}>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-end">
+            {/* Mobile (< 768px): Compact Horizontal Directory Nav Strip */}
+            <div className="md:hidden">
+              <span className="block font-display text-[11px] tracking-[0.25em] uppercase text-[#E5C158] mb-3">
+                Directory / Overview
+              </span>
+              <div
+                role="tablist"
+                aria-label="Directory Overview"
+                className="flex items-center gap-5 overflow-x-auto overflow-y-hidden no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-white/15 pb-3"
+              >
+                {ABOUT_TABS.map((tab) => {
+                  const isActive = activeTab === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`shrink-0 whitespace-nowrap font-display text-sm tracking-wide pt-2.5 pb-3 -mb-[13px] border-b-2 transition-colors duration-200 focus:outline-none cursor-pointer ${
+                        isActive
+                          ? 'text-[#E5C158] font-medium border-[#E5C158]'
+                          : 'text-stone-300 border-transparent hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
 
-              <span className="font-display text-[11px] tracking-[0.25em] uppercase text-greyon-gold mb-4">
+            {/* Tablet & Desktop (md+): Vertical Directory Column */}
+            <div className="hidden md:flex md:col-span-4 lg:col-span-3 flex-col space-y-1.5 border-l border-white/20">
+              <span className="font-display text-[11px] tracking-[0.25em] uppercase text-[#E5C158] pl-4 mb-3">
                 Directory / Overview
               </span>
 
@@ -172,20 +203,17 @@ export default function AboutPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className="group relative flex items-baseline text-left py-2 focus:outline-none transition-all duration-300 cursor-pointer"
+                    className={`group relative flex items-center text-left py-2 min-h-[44px] pl-4 -ml-px border-l-2 transition-all duration-300 focus:outline-none cursor-pointer ${
+                      isActive
+                        ? 'border-[#E5C158]'
+                        : 'border-transparent hover:border-white/40'
+                    }`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="aboutHeroActiveLine"
-                        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                        className="pointer-events-none absolute -left-6 top-1 bottom-1 w-[2.5px] bg-greyon-gold"
-                      />
-                    )}
                     <span
-                      className={`font-display text-xl sm:text-2xl font-light tracking-tight transition-all duration-300 ${
+                      className={`font-display text-xl lg:text-2xl tracking-tight transition-all duration-300 ${
                         isActive
-                          ? 'text-white translate-x-1 font-normal'
-                          : 'text-white/45 group-hover:text-white'
+                          ? 'text-white font-normal translate-x-1'
+                          : 'text-stone-300 font-light group-hover:text-white'
                       }`}
                     >
                       {tab.label}
@@ -196,7 +224,7 @@ export default function AboutPage() {
             </div>
 
             {/* Right Column: Editorial Focus Block */}
-            <div className="lg:col-span-8">
+            <div className="md:col-span-8 lg:col-span-9">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentTab.id}
@@ -206,15 +234,15 @@ export default function AboutPage() {
                   transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                   className="max-w-2xl"
                 >
-                  <p className="font-display text-xs tracking-[0.25em] uppercase text-greyon-gold mb-3">
+                  <p className="font-display text-xs tracking-[0.25em] uppercase text-[#E5C158] mb-3">
                     {currentTab.subtitle}
                   </p>
-                  <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-light text-white tracking-tight leading-[1.15] mb-6">
+                  <h1 className="font-display text-3xl sm:text-4xl md:text-4xl lg:text-5xl font-light text-white tracking-tight leading-[1.15] mb-5 sm:mb-6">
                     {currentTab.title}
                   </h1>
-                  <div className="space-y-4 font-body text-base sm:text-lg text-greyon-sand/90 font-light leading-relaxed">
+                  <div className="space-y-4 font-body text-sm sm:text-base lg:text-lg text-stone-200 lg:text-greyon-sand/90 font-normal lg:font-light leading-relaxed">
                     <p>{currentTab.description[0]}</p>
-                    <p className="text-white/70">{currentTab.description[1]}</p>
+                    <p className="text-stone-200 lg:text-white/70">{currentTab.description[1]}</p>
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -227,7 +255,7 @@ export default function AboutPage() {
       <section className="py-10 sm:py-12 lg:py-16">
         <div className={EDITORIAL_CONTAINER}>
           {/* Section Header */}
-          <div className="max-w-xl mb-10 sm:mb-12 lg:mb-14">
+          <div className="max-w-xl mb-8 sm:mb-10 lg:mb-14">
             <span className="font-display text-xs tracking-[0.25em] uppercase font-medium text-stone-600">
               Design Principles
             </span>
@@ -237,21 +265,21 @@ export default function AboutPage() {
           </div>
 
           {/* 4-Column Editorial Pillars Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-4 lg:gap-8">
             {VALUES.map((val, idx) => {
               const Icon = val.icon
               return (
                 <article
                   key={idx}
-                  className="group/card relative flex flex-col border-t border-stone-300 p-6 rounded-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:bg-white/95 hover:border-[#8A6518]"
+                  className="group/card relative flex flex-col border border-stone-200/90 bg-white/80 p-5 sm:p-6 lg:border-0 lg:border-t lg:border-stone-200 lg:bg-transparent lg:px-0 lg:pt-6 lg:pb-6 rounded-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hover:-translate-y-1.5 lg:hover:border-[#8A6518]"
                 >
-                  <div className="flex items-center mb-6 sm:mb-8">
-                    <Icon className="w-5 h-5 stroke-[1.5] text-stone-600 transition-all duration-300 group-hover/card:text-[#8A6518] group-hover/card:scale-110" />
+                  <div className="flex items-center gap-3 mb-2.5 lg:block lg:mb-0">
+                    <Icon className="w-5 h-5 shrink-0 stroke-[1.5] text-[#8A6518] lg:mb-8 transition-transform duration-300 group-hover/card:scale-110" />
+                    <h3 className="font-display text-lg font-medium text-stone-900 lg:mb-3">
+                      {val.title}
+                    </h3>
                   </div>
-                  <h3 className="font-display text-lg font-medium text-stone-900 mb-3">
-                    {val.title}
-                  </h3>
-                  <p className="font-body text-sm text-stone-700 leading-relaxed font-normal">
+                  <p className="font-body text-sm text-stone-700 font-normal leading-relaxed">
                     {val.description}
                   </p>
                 </article>
