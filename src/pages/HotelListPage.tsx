@@ -214,13 +214,15 @@ export default function HotelListPage() {
 
       {/* ── 4. Serene Bottom Narrative Quote ──────────────────────── */}
       <section className="py-20 border-t border-stone-300/60 bg-[#f7f5f2]">
-        <div className="max-w-[960px] mx-auto px-6 sm:px-10 text-center">
-          <p className="font-display text-xl sm:text-2xl md:text-3xl font-light text-greyon-ink italic tracking-tight leading-relaxed">
-            “True luxury is quiet. It is found in space, privacy, and the unhurried passage of time.”
-          </p>
-          <span className="block mt-4 text-xs uppercase tracking-[0.3em] font-display text-greyon-gold-deep">
-            The GREYON Hospitality Ethos
-          </span>
+        <div className={EDITORIAL_CONTAINER}>
+          <div className="max-w-[960px] mx-auto text-center">
+            <p className="font-display text-xl sm:text-2xl md:text-3xl font-light text-greyon-ink italic tracking-tight leading-relaxed">
+              “True luxury is quiet. It is found in space, privacy, and the unhurried passage of time.”
+            </p>
+            <span className="block mt-4 text-xs uppercase tracking-[0.3em] font-display text-greyon-gold-deep">
+              The GREYON Hospitality Ethos
+            </span>
+          </div>
         </div>
       </section>
 

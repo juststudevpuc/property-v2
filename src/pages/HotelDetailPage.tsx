@@ -45,7 +45,7 @@ export default function HotelDetailPage() {
   // Fallback state if sanctuary slug is not found
   if (!hotel) {
     return (
-      <div className="min-h-[85vh] flex flex-col items-center justify-center bg-[#faf8f6] text-greyon-ink px-6 text-center">
+      <div className={`min-h-[85vh] flex flex-col items-center justify-center bg-[#faf8f6] text-greyon-ink ${EDITORIAL_CONTAINER} text-center`}>
         <div className="flex items-center gap-3 mb-4">
           <span className="w-8 h-[1px] bg-[#c4a35a]" />
           <span className="text-xs uppercase tracking-[0.3em] font-display text-greyon-gold-deep font-medium">

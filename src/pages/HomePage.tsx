@@ -84,7 +84,7 @@ export default function HomePage() {
   }, [loadProjects, loadNews])
 
   return (
-    <div className="bg-[#faf8f6] text-stone-900 selection:bg-[#8A6518]/15 selection:text-stone-900 font-sans">
+    <div className="bg-[#faf8f6] text-stone-900  selection:bg-[#8A6518]/15 selection:text-stone-900 font-sans">
       <HeroSection />
       <VideoShowcaseSection />
       <ProjectsSlider

@@ -8,8 +8,7 @@
  * Unified outer container aligned across navbar, banners, split sections, and grids.
  */
 export const EDITORIAL_CONTAINER =
-  'mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-10 xl:px-12'
-
+  'mx-auto w-full max-w-[1480px] px-5 sm:px-6 lg:px-7 xl:px-7'
 /**
  * Capped vertical section spacing calibrated for 1280x720 and 1366x768 viewports.
  */

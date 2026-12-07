@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence, type Variants } from 'framer-motion'
 import { X, Menu, ChevronDown, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { EDITORIAL_CONTAINER } from '@/lib/layout'
 import { useSiteSettings } from '@/context/SiteSettingsContext'
 import {
   NavigationMenu,
@@ -376,19 +377,26 @@ export default function Navbar() {
     <>
       {/* ── Outer Wrapper (Smart hide / show on scroll) ── */}
       <header
-        className={`fixed top-0 w-full z-50 transition-all duration-300 ease-in-out flex justify-center ${isScrolled ? 'pt-3 md:pt-4' : 'pt-0'
-          } ${isVisible ? 'translate-y-0' : '-translate-y-full'}`}
+        className={cn(
+          'fixed top-0 inset-x-0 w-full z-50 transition-all duration-300 ease-in-out',
+          isScrolled ? 'pt-3 md:pt-4' : 'pt-0',
+          isVisible ? 'translate-y-0' : '-translate-y-full'
+        )}
       >
-        {/* ── Inner Nav Element (Adapts across Mobile, Medium & Desktop) ── */}
-        <nav
-          aria-label="Main navigation"
-          className={`transition-all duration-500 ease-in-out flex items-center justify-between gap-3 lg:gap-6 ${isScrolled
-              ? isLight
-                ? 'w-[94%] md:w-[95%] max-w-[1480px] px-4 sm:px-6 lg:px-10 xl:px-12 py-2.5 md:py-3 bg-white/85 md:bg-white/90 backdrop-blur-md rounded-[18px] border border-stone-200/80 shadow-none'
-                : 'w-[94%] md:w-[95%] max-w-[1480px] px-4 sm:px-6 lg:px-10 xl:px-12 py-2.5 md:py-3 bg-greyon-dark/65 md:bg-greyon-dark/80 backdrop-blur-md rounded-[18px] border border-white/10 shadow-none'
-              : 'mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-10 xl:px-12 py-4 md:py-5 lg:py-6 bg-transparent rounded-[18px] border-transparent'
-            }`}
-        >
+        {/* ── Width-Constraining Wrapper Aligned to Page Content ── */}
+        <div className={EDITORIAL_CONTAINER}>
+          {/* ── Inner Nav Element (Adapts across Mobile, Medium & Desktop) ── */}
+          <nav
+            aria-label="Main navigation"
+            className={cn(
+              'w-full transition-all duration-500 ease-in-out flex items-center justify-between gap-3 lg:gap-6',
+              isScrolled
+                ? isLight
+                  ? 'px-5 sm:px-8 py-2.5 md:py-3 bg-white/85 md:bg-white/90 backdrop-blur-md rounded-[18px] border border-stone-200/80 shadow-none'
+                  : 'px-5 sm:px-8 py-2.5 md:py-3 bg-greyon-dark/65 md:bg-greyon-dark/80 backdrop-blur-md rounded-[18px] border border-white/10 shadow-none'
+                : 'px-0 py-4 md:py-5 lg:py-6 bg-transparent rounded-[18px] border-transparent'
+            )}
+          >
           {/* Logo */}
           <Link to="/" aria-label="Schneitec Property — Home" className="flex items-center shrink-0">
             <CreatorsLogo
@@ -560,7 +568,8 @@ export default function Navbar() {
               <Menu size={22} />
             </button>
           </div>
-        </nav>
+          </nav>
+        </div>
       </header>
 
       {/* ── Mobile Full-Screen Overlay (< md) ── */}
