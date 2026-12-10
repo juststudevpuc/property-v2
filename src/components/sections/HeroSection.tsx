@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, type Variants } from 'framer-motion'
 import { ChevronDown, ArrowRight } from 'lucide-react'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_PAGE_OFFSET } from '@/lib/layout'
 
 /* ─── Hero backdrop photographic canvas ─────────────────────── */
 const HERO_IMAGE =
@@ -60,7 +60,7 @@ export default function HeroSection() {
       </div>
 
       {/* ── Editorial Framing & Hero Content ── */}
-      <div className={`relative z-10 ${EDITORIAL_CONTAINER} pb-12 sm:pb-16 lg:pb-20 pt-28`}>
+      <div className={`relative z-10 ${EDITORIAL_CONTAINER} ${EDITORIAL_PAGE_OFFSET}`}>
         <motion.div
           className="max-w-3xl"
           variants={containerVariant}

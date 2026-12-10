@@ -2,7 +2,7 @@ import { useRef, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { fetchPublicProjects, type PublicProject } from '@/lib/api'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 import ProjectCard from '@/components/shared/ProjectCard'
 
 interface ProjectsSliderProps {
@@ -90,7 +90,7 @@ export default function ProjectsSlider({
 
   return (
     <section
-      className="relative w-full bg-[#faf8f6] py-10 sm:py-12 lg:py-16 overflow-hidden"
+      className={`relative w-full bg-[#faf8f6] ${EDITORIAL_SECTION} overflow-hidden`}
       aria-label="Architectural Living"
     >
       {/* ── Minimalist Editorial Header with View More Projects & Nav Controls ── */}

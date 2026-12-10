@@ -227,7 +227,7 @@ export default function ProjectDetailPage() {
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 via-black/30 to-transparent pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/20 pointer-events-none" />
 
-        <div className={`relative z-10 ${EDITORIAL_CONTAINER} pb-10 sm:pb-14 lg:pb-20 pt-28`}>
+        <div className={`relative z-10 ${EDITORIAL_CONTAINER} ${EDITORIAL_PAGE_OFFSET}`}>
           <nav className="flex flex-wrap items-center gap-2 font-display text-xs tracking-[0.22em] uppercase text-stone-200 mb-6 sm:mb-8">
             <Link to="/projects" className="hover:text-white transition-colors min-h-[32px] inline-flex items-center">
               Portfolio

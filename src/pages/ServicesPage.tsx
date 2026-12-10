@@ -7,7 +7,7 @@ import {
   type PublicServiceItem,
   type PublicServicesPageSettings,
 } from '@/lib/api'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION, EDITORIAL_PAGE_OFFSET } from '@/lib/layout'
 
 const fadeIn: Variants = {
   hidden: { opacity: 0, y: 24 },
@@ -228,8 +228,8 @@ export default function ServicesPage() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/20 pointer-events-none" />
         </motion.div>
 
-        {/* Editorial Split Header Block Aligned to 1480px Container */}
-        <div className={`relative z-10 ${EDITORIAL_CONTAINER} pb-10 sm:pb-12 lg:pb-16 pt-28`}>
+        {/* Editorial Split Header Block Aligned to Editorial Container */}
+        <div className={`relative z-10 ${EDITORIAL_CONTAINER} ${EDITORIAL_PAGE_OFFSET}`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end">
             <div className="lg:col-span-6">
               <div className="flex items-center gap-3 mb-3">
@@ -297,7 +297,7 @@ export default function ServicesPage() {
         </div>
 
         {/* ── 2. Dedicated Brokerage Section Header ───────────────── */}
-        <section className="relative z-10 bg-transparent text-white py-10 sm:py-12 lg:py-16">
+        <section className={`relative z-10 bg-transparent text-white ${EDITORIAL_SECTION}`}>
           <div className={EDITORIAL_CONTAINER}>
             <span className="font-display text-xs tracking-[0.3em] uppercase text-[#f5e6d3] mb-4 block">
               Lifecycle Stewardship
@@ -924,7 +924,7 @@ export default function ServicesPage() {
       </div>
 
       {/* ── 4. PROPERTY CARE (Editorial Monograph Section) ──────── */}
-      <section className="relative z-20 bg-white border-none py-10 sm:py-12 lg:py-16 text-stone-900">
+      <section className={`relative z-20 bg-white border-none ${EDITORIAL_SECTION} text-stone-900`}>
         <div className={EDITORIAL_CONTAINER}>
 
           {/* Header & Minimalist Text Tab Switcher (No Box Borders) */}

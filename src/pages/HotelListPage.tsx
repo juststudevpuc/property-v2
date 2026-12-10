@@ -8,7 +8,7 @@ import {
   type SanctuaryFilterCategory,
   type HotelSanctuary,
 } from '@/data/hotels'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -50,7 +50,7 @@ export default function HotelListPage() {
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-greyon-gold/20">
       
       {/* ── 1. Centered Editorial Header ──────────────────────────── */}
-      <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12">
+      <section className="pt-[clamp(88px,8vw,128px)] pb-[clamp(40px,4vw,56px)]">
         <div className={EDITORIAL_CONTAINER}>
           <motion.div
             variants={fadeUp}
@@ -131,7 +131,7 @@ export default function HotelListPage() {
       </section>
 
       {/* ── 3. 2-Column Editorial Destination Grid ────────────────── */}
-      <section className="py-10 sm:py-12 lg:py-16">
+      <section className={EDITORIAL_SECTION}>
         <div className={EDITORIAL_CONTAINER}>
           <motion.div
             layout
@@ -213,7 +213,7 @@ export default function HotelListPage() {
       </section>
 
       {/* ── 4. Serene Bottom Narrative Quote ──────────────────────── */}
-      <section className="py-20 border-t border-stone-300/60 bg-[#f7f5f2]">
+      <section className={`${EDITORIAL_SECTION} border-t border-stone-300/60 bg-[#f7f5f2]`}>
         <div className={EDITORIAL_CONTAINER}>
           <div className="max-w-[960px] mx-auto text-center">
             <p className="font-display text-xl sm:text-2xl md:text-3xl font-light text-greyon-ink italic tracking-tight leading-relaxed">

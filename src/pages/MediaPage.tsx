@@ -9,7 +9,7 @@ import {
   ArrowRight,
   Mail,
 } from 'lucide-react'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -429,7 +429,7 @@ export default function MediaPage() {
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-greyon-gold/20">
       
       {/* ── 1. Centered Editorial Header & Authorship Protocol ─────── */}
-      <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12">
+      <section className="pt-[clamp(88px,8vw,128px)] pb-[clamp(40px,4vw,56px)]">
         <div className={EDITORIAL_CONTAINER}>
           <motion.div
             variants={fadeUp}
@@ -518,7 +518,7 @@ export default function MediaPage() {
       </section>
 
       {/* ── 3. Property Press Kits & Brand Monographs ──────────────── */}
-      <section className={`py-10 sm:py-12 lg:py-16 ${EDITORIAL_CONTAINER}`}>
+      <section className={`${EDITORIAL_SECTION} ${EDITORIAL_CONTAINER}`}>
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -634,7 +634,7 @@ export default function MediaPage() {
       </section>
 
       {/* ── 4. High-Res Archival Photography Bank ──────────────────── */}
-      <section className="py-10 sm:py-12 lg:py-16 border-t border-stone-300/60 bg-[#f7f5f2]/70">
+      <section className={`${EDITORIAL_SECTION} border-t border-stone-300/60 bg-[#f7f5f2]/70`}>
         <div className={EDITORIAL_CONTAINER}>
           
           {/* Header */}
@@ -753,7 +753,7 @@ export default function MediaPage() {
       </section>
 
       {/* ── 5. Accolades & Global Recognition Ledger ───────────────── */}
-      <section className={`py-10 sm:py-12 lg:py-16 ${EDITORIAL_CONTAINER}`}>
+      <section className={`${EDITORIAL_SECTION} ${EDITORIAL_CONTAINER}`}>
         
         {/* Header */}
         <div className="max-w-3xl mb-12">
@@ -804,7 +804,7 @@ export default function MediaPage() {
       </section>
 
       {/* ── 6. Global PR Contacts & Location Shoot Request Desk ────── */}
-      <section className="py-10 sm:py-12 lg:py-16 border-t border-stone-300/60 bg-[#f7f5f2]/50">
+      <section className={`${EDITORIAL_SECTION} border-t border-stone-300/60 bg-[#f7f5f2]/50`}>
         <div className={EDITORIAL_CONTAINER}>
           
           <div className="max-w-3xl mb-12">

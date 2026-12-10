@@ -9,15 +9,15 @@ Act as a Principal Luxury Real Estate UI/UX Designer and Senior React + Tailwind
 # Core Design Tokens & Rules
 
 ## 1. Container Width & Edge Alignment
-- NEVER trap desktop pages inside narrow containers (`max-w-4xl`, `max-w-5xl`, or excessive horizontal margins) that leave empty side gutters on 1440px–1920px screens.
-- Use ONE unified outer container across all sections and the navbar:
-  `mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-10 xl:px-12`
+- NEVER trap desktop pages inside fixed-pixel or narrow containers (`max-w-4xl`, `max-w-5xl`, `max-w-[1480px]`) that leave empty side gutters on 1440px–4K screens or collapse into a narrow column when zoomed out (50%–75%).
+- Use ONE unified fluid outer container from `@/lib/layout` (`EDITORIAL_CONTAINER`) across all sections and the navbar:
+  `mx-auto w-full max-w-[94vw] px-[clamp(16px,2vw,36px)]`
 - Align top banners, split sections, grids, and the navbar to the same left/right container edges so the page forms clean vertical sightlines.
 
 ## 2. Vertical Rhythm (No Laptop Whitespace Traps)
 - NEVER apply `min-h-screen`, `h-screen`, or `min-h-[80vh]` to mid-page content sections, feature splits, or stats bands. Reserve full-viewport height strictly for top-of-page hero headers.
-- Use capped vertical section spacing that fits naturally on `1280x720` and `1366x768` laptops:
-  `py-10 sm:py-12 lg:py-16 xl:py-20`
+- Use fluid vertical section spacing (`EDITORIAL_SECTION`) and page offset (`EDITORIAL_PAGE_OFFSET`) from `@/lib/layout`:
+  `py-[clamp(40px,4.5vw,80px)]` and `pt-[clamp(88px,8vw,128px)] pb-[clamp(48px,5vw,80px)]`
 - Keep internal gaps disciplined (`gap-6 lg:gap-10 xl:gap-12`) so content feels cohesive rather than floating in empty space.
 
 ## 3. Typography & Contrast (WCAG AA Minimum 4.5:1 on Light Canvas)
@@ -33,7 +33,7 @@ Act as a Principal Luxury Real Estate UI/UX Designer and Senior React + Tailwind
 - Images must use `w-full h-full object-cover` with consistent aspect ratios (`aspect-[16/10]` or `aspect-[4/3]` on mobile/tablet) and subtle framing—no awkward distortion or clipped subjects.
 
 ## 5. Responsive Breakpoint Discipline
-- Design and verify across 5 viewports: `375x812` (mobile), `768x1024` (tablet), `1280x720` & `1366x768` (standard laptop), `1440x900` (large laptop), and `1920x1080` (desktop).
+- Design and verify across viewports and zoom levels: `375x812` (mobile), `768x1024` (tablet), `1280x720` & `1366x768` (standard laptop), `1440x900` (large laptop), `1920x1080` (desktop), and 4K / 50%–75% browser zoom (`2560px–3840px`).
 - On mobile (`< 768px`), stack split layouts cleanly with zero horizontal overflow, zero overlapping absolute text, and readable touch targets (`min-h-[44px]`).
 - When text sits over photography, always apply a multi-stop dark gradient scrim (`from-black/85 via-black/45 to-black/20`) or move copy below the photo on small screens.
 

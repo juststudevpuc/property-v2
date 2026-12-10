@@ -251,7 +251,7 @@ export default function FeedbackPage() {
   return (
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-[#c4a35a]/20">
       {/* ── A. Centered Editorial Header ───────────────────────────── */}
-      <section className={`pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 ${EDITORIAL_CONTAINER}`}>
+      <section className={`pt-[clamp(88px,8vw,128px)] pb-[clamp(40px,4vw,56px)] ${EDITORIAL_CONTAINER}`}>
         <motion.div
           variants={fadeUp}
           initial="hidden"
@@ -278,7 +278,7 @@ export default function FeedbackPage() {
       </section>
 
       {/* ── B. 12-Column Split Layout ──────────────────────────────── */}
-      <section className={`${EDITORIAL_CONTAINER} pb-10 sm:pb-12 lg:pb-16`}>
+      <section className={`${EDITORIAL_CONTAINER} pb-[clamp(40px,4.5vw,80px)]`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* ── Left Column (5 Cols) — Published Reflections ───────── */}
           <div className="lg:col-span-5 space-y-8">

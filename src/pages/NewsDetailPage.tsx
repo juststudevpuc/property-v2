@@ -229,7 +229,7 @@ export default function NewsDetailPage() {
           </Link>
         </div>
 
-        {/* Masthead Grid Aligned Flush Left/Right to 1480px */}
+        {/* Masthead Grid Aligned Flush Left/Right to Editorial Container */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-end">
           <div className="lg:col-span-8">
             <p className="text-xs uppercase tracking-[0.25em] text-[#8A6518] font-semibold mb-3">

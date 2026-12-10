@@ -18,7 +18,7 @@ import {
   HelpCircle,
   ChevronDown,
 } from 'lucide-react'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 
 const TABS = ['GENERAL', 'LAND PROPOSAL', 'PRODUCT PROPOSAL', 'CAREERS'] as const
 type TabType = (typeof TABS)[number]
@@ -201,7 +201,7 @@ export default function ContactPage() {
     <main className="min-h-screen bg-greyon-cream text-greyon-ink">
       {/* ── 1. MODERN GREYON GRADIENT HERO ───────────────────────────── */}
       <section
-        className={`relative overflow-hidden ${GREYON_HERO_GRADIENT} text-greyon-sand pt-28 sm:pt-32 md:pt-36 pb-16 md:pb-24`}
+        className={`relative overflow-hidden ${GREYON_HERO_GRADIENT} text-greyon-sand pt-[clamp(104px,9vw,144px)] pb-[clamp(56px,6vw,96px)]`}
       >
         {/* Subtle atmospheric radial glows & architectural grid */}
         <div
@@ -340,7 +340,7 @@ export default function ContactPage() {
       {/* ── 2. CONVERSATION FORM + 2x2 ADDITIONAL OPTIONS ────────────── */}
       <section
         id="contact-form-section"
-        className={`${EDITORIAL_CONTAINER} py-10 sm:py-12 lg:py-16 scroll-mt-24`}
+        className={`${EDITORIAL_CONTAINER} ${EDITORIAL_SECTION} scroll-mt-24`}
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Left Column: 2-Step Conversation Form Card */}
@@ -885,7 +885,7 @@ export default function ContactPage() {
       {/* ── 3. MODERN GREYON GRADIENT FAQ / HELP CTA BANNER ──────────── */}
       <section
         id="contact-faq-banner"
-        className={`${EDITORIAL_CONTAINER} pb-10 sm:pb-12 lg:pb-16`}
+        className={`${EDITORIAL_CONTAINER} pb-[clamp(40px,4.5vw,80px)]`}
       >
         <div
           className={`relative overflow-hidden rounded-2xl ${GREYON_BANNER_GRADIENT} border border-[#c4a35a]/25 p-8 sm:p-10 md:p-12 text-white`}

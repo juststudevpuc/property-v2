@@ -169,7 +169,7 @@ export default function Footer() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0d0705]/85 via-[#120b08]/35 to-[#0d0705]/65" />
       </div>
 
-      {/* ── Main Content Grid (Aligned to 1480px Sightlines) ──────── */}
+      {/* ── Main Content Grid (Aligned to Editorial Sightlines) ────── */}
       <div className={cn('relative z-10', EDITORIAL_CONTAINER, EDITORIAL_SECTION)}>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12">
           {/* Column 1: Brand Identity & CTA (4 cols on desktop) */}

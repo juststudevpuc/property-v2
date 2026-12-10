@@ -13,7 +13,7 @@ import {
   type HotelSanctuary,
   type AccommodationItem,
 } from '@/data/hotels'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -217,7 +217,7 @@ export default function BookingPage() {
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-greyon-gold/20">
       
       {/* ── 1. Centered Editorial Header ───────────────────────────── */}
-      <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 border-b border-stone-300/60">
+      <section className="pt-[clamp(88px,8vw,128px)] pb-[clamp(40px,4vw,56px)] border-b border-stone-300/60">
         <div className={EDITORIAL_CONTAINER}>
           <motion.div
             variants={fadeUp}
@@ -249,7 +249,7 @@ export default function BookingPage() {
       </section>
 
       {/* ── 2. Main Content: Form or Confirmation Receipt ──────────── */}
-      <div className={`${EDITORIAL_CONTAINER} py-10 sm:py-12 lg:py-16`}>
+      <div className={`${EDITORIAL_CONTAINER} ${EDITORIAL_SECTION}`}>
         <AnimatePresence mode="wait">
           {!isSubmitted ? (
             /* ── Split 12-Column Reservation Dossier ────────────────── */

@@ -7,7 +7,7 @@ import {
   type HotelSanctuary,
   type AccommodationItem,
 } from '@/data/hotels'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -90,7 +90,7 @@ export default function HotelDetailPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none" />
 
         {/* Hero Narrative Content */}
-        <div className={`relative z-10 h-full ${EDITORIAL_CONTAINER} flex flex-col justify-end pb-16 sm:pb-20`}>
+        <div className={`relative z-10 h-full ${EDITORIAL_CONTAINER} flex flex-col justify-end pb-[clamp(48px,5vw,80px)]`}>
           <motion.div
             variants={fadeUp}
             initial="hidden"
@@ -181,7 +181,7 @@ export default function HotelDetailPage() {
       </nav>
 
       {/* ── 3. Editorial Intro & "At a Glance" 3-Column Strip ─────────── */}
-      <section id="overview" className={`py-10 sm:py-12 lg:py-16 ${EDITORIAL_CONTAINER}`}>
+      <section id="overview" className={`${EDITORIAL_SECTION} ${EDITORIAL_CONTAINER}`}>
         
         {/* Centered Editorial Narrative */}
         <motion.div
@@ -265,7 +265,7 @@ export default function HotelDetailPage() {
       </section>
 
       {/* ── 4. Asymmetric Editorial Diptych ──────────────────────────── */}
-      <section className={`pb-10 sm:pb-12 lg:pb-16 ${EDITORIAL_CONTAINER}`}>
+      <section className={`pb-[clamp(40px,4.5vw,80px)] ${EDITORIAL_CONTAINER}`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
           {/* Left Column: 7-Col Landscape */}
@@ -302,7 +302,7 @@ export default function HotelDetailPage() {
       </section>
 
       {/* ── 5. Accommodation Showcase (Pavilions & Villas) ────────────── */}
-      <section id="accommodation" className={`py-10 sm:py-12 lg:py-16 border-t border-stone-300/60 ${EDITORIAL_CONTAINER}`}>
+      <section id="accommodation" className={`${EDITORIAL_SECTION} border-t border-stone-300/60 ${EDITORIAL_CONTAINER}`}>
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -463,7 +463,7 @@ export default function HotelDetailPage() {
       </section>
 
       {/* ── 6. Culinary Showcase ─────────────────────────────────────── */}
-      <section id="dining" className={`py-10 sm:py-12 lg:py-16 border-t border-stone-300/60 ${EDITORIAL_CONTAINER}`}>
+      <section id="dining" className={`${EDITORIAL_SECTION} border-t border-stone-300/60 ${EDITORIAL_CONTAINER}`}>
         
         {/* Header */}
         <div className="max-w-3xl mb-14">
@@ -519,7 +519,7 @@ export default function HotelDetailPage() {
       </section>
 
       {/* ── 7. Holistic Wellness & Offers Cross-Link ─────────────────── */}
-      <section id="wellness" className={`py-10 sm:py-12 lg:py-16 border-t border-stone-300/60 ${EDITORIAL_CONTAINER}`}>
+      <section id="wellness" className={`${EDITORIAL_SECTION} border-t border-stone-300/60 ${EDITORIAL_CONTAINER}`}>
         
         {/* Header */}
         <div className="max-w-3xl mb-14">
@@ -604,7 +604,7 @@ export default function HotelDetailPage() {
       </section>
 
       {/* ── 8. Location & Getting There ──────────────────────────────── */}
-      <section id="location" className={`py-10 sm:py-12 lg:py-16 border-t border-stone-300/60 ${EDITORIAL_CONTAINER}`}>
+      <section id="location" className={`${EDITORIAL_SECTION} border-t border-stone-300/60 ${EDITORIAL_CONTAINER}`}>
         
         {/* Header */}
         <div className="max-w-3xl mb-12">

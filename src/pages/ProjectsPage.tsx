@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fetchPublicProjects, type PublicProject } from '@/lib/api'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_PAGE_OFFSET } from '@/lib/layout'
 import ProjectCard from '@/components/shared/ProjectCard'
 
 const CATEGORIES = ['All Projects', 'Condominium', 'Detached House'] as const
@@ -60,7 +60,7 @@ export default function ProjectsPage() {
   }, [activeCategory, projects])
 
   return (
-    <div className="bg-[#faf8f6] text-stone-900 pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 lg:pb-16 select-none">
+    <div className={`bg-[#faf8f6] text-stone-900 ${EDITORIAL_PAGE_OFFSET} select-none`}>
       <div className={EDITORIAL_CONTAINER}>
         
         {/* ── Page Header & Monograph Eyebrow ──────────────────── */}

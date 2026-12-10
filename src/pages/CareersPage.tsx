@@ -22,7 +22,7 @@ import {
   submitJobApplication,
   type JobOpening,
 } from '@/lib/api'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION, EDITORIAL_PAGE_OFFSET } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -252,7 +252,7 @@ export default function CareersPage() {
   return (
     <div className="min-h-screen bg-[#faf8f6] text-greyon-ink selection:bg-[#c4a35a]/20">
       {/* ── A. Editorial Header & Visual Split ─────────────────────── */}
-      <section className={`pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 lg:pb-16 ${EDITORIAL_CONTAINER}`}>
+      <section className={`${EDITORIAL_PAGE_OFFSET} ${EDITORIAL_CONTAINER}`}>
         <motion.div
           variants={fadeUp}
           initial="hidden"
@@ -324,7 +324,7 @@ export default function CareersPage() {
       </section>
 
       {/* ── B. Open Positions Filter & Live Ledger ─────────────────── */}
-      <section className={`py-10 sm:py-12 lg:py-16 ${EDITORIAL_CONTAINER}`}>
+      <section className={`${EDITORIAL_SECTION} ${EDITORIAL_CONTAINER}`}>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
           <div>
             <span className="text-xs uppercase tracking-[0.3em] font-display text-[#c4a35a] font-medium block mb-2">
@@ -924,7 +924,7 @@ export default function CareersPage() {
       </AnimatePresence>
 
       {/* ── D. Spontaneous Inquiry Footer Strip ────────────────────── */}
-      <section className="border-t border-stone-300/60 bg-[#f5f2ed]/60 py-10 sm:py-12 lg:py-16 text-center">
+      <section className={`border-t border-stone-300/60 bg-[#f5f2ed]/60 ${EDITORIAL_SECTION} text-center`}>
         <div className={EDITORIAL_CONTAINER}>
           <div className="max-w-xl mx-auto space-y-3">
             <span className="text-xs uppercase tracking-[0.3em] font-display text-[#c4a35a] font-medium block">

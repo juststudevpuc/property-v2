@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Gem, Layers, Leaf, Users } from 'lucide-react'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 
 /* ─── Hero Tabbed Monograph Data ──────────────────────────── */
 interface AboutTab {
@@ -135,7 +135,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-greyon-cream text-greyon-ink selection:bg-greyon-gold/20 selection:text-greyon-ink">
       {/* ── 1. Interactive Monograph Hero ──────────────────────── */}
-      <section className="relative min-h-[560px] h-auto pt-24 pb-12 md:min-h-[620px] md:py-28 lg:min-h-[92vh] w-full flex items-center bg-greyon-dark">
+      <section className="relative min-h-[560px] h-auto pt-[clamp(96px,8vw,128px)] pb-[clamp(48px,6vw,112px)] md:min-h-[620px] lg:min-h-[92vh] w-full flex items-center bg-greyon-dark">
         {/* Photographic Canvas with Subtle Zoom on Switch */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <AnimatePresence mode="wait">
@@ -252,7 +252,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── 2. Core Architectural Values ───────────────────────── */}
-      <section className="py-10 sm:py-12 lg:py-16">
+      <section className={EDITORIAL_SECTION}>
         <div className={EDITORIAL_CONTAINER}>
           {/* Section Header */}
           <div className="max-w-xl mb-8 sm:mb-10 lg:mb-14">
@@ -290,7 +290,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── 3. Chronological Heritage / Milestones ─────────────── */}
-      <section className="py-10 sm:py-12 lg:py-16">
+      <section className={EDITORIAL_SECTION}>
         <div className={EDITORIAL_CONTAINER}>
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12 lg:mb-14 pb-4">
             <div>

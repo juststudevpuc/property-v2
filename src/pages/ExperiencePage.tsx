@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, AnimatePresence, type Variants } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { EDITORIAL_CONTAINER } from '@/lib/layout'
+import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 
 const EASE = [0.165, 0.84, 0.44, 1] as const
 
@@ -255,7 +255,7 @@ export default function ExperiencePage() {
         <div className="absolute inset-0 bg-greyon-dark/45 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-greyon-dark via-greyon-dark/40 to-transparent pointer-events-none" />
 
-        <div className={`relative z-10 ${EDITORIAL_CONTAINER} pb-16 sm:pb-24 pt-40`}>
+        <div className={`relative z-10 ${EDITORIAL_CONTAINER} pb-[clamp(56px,6vw,96px)] pt-[clamp(112px,10vw,160px)]`}>
           <motion.div
             variants={stagger}
             initial="hidden"
@@ -292,7 +292,7 @@ export default function ExperiencePage() {
       </section>
 
       {/* ── B. Four-Pillar Sensory Journey ──────────────────── */}
-      <section className="bg-greyon-cream py-10 sm:py-12 lg:py-16" aria-label="The four pillars">
+      <section className={`bg-greyon-cream ${EDITORIAL_SECTION}`} aria-label="The four pillars">
         <div className={EDITORIAL_CONTAINER}>
           <div className="max-w-2xl mb-10 sm:mb-12 lg:mb-16">
             <Eyebrow>Four Experiences</Eyebrow>
@@ -371,7 +371,7 @@ export default function ExperiencePage() {
       </section>
 
       {/* ── C. A Day in Residence ───────────────────────────── */}
-      <section className="bg-greyon-sand/40 py-10 sm:py-12 lg:py-16" aria-label="A day in residence">
+      <section className={`bg-greyon-sand/40 ${EDITORIAL_SECTION}`} aria-label="A day in residence">
         <div className={EDITORIAL_CONTAINER}>
           {/* Header + time tabs */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-greyon-stone/50 mb-12">
@@ -486,7 +486,7 @@ export default function ExperiencePage() {
       </section>
 
       {/* ── D. Materiality & Craftsmanship ──────────────────── */}
-      <section className="bg-greyon-dark text-white py-10 sm:py-12 lg:py-16" aria-label="Materiality">
+      <section className={`bg-greyon-dark text-white ${EDITORIAL_SECTION}`} aria-label="Materiality">
         <div className={EDITORIAL_CONTAINER}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end mb-12 lg:mb-16">
             <div className="lg:col-span-7">
@@ -525,7 +525,7 @@ export default function ExperiencePage() {
       </section>
 
       {/* ── E. Private Preview CTA ──────────────────────────── */}
-      <section className="bg-greyon-cream py-10 sm:py-12 lg:py-16" aria-label="Private preview">
+      <section className={`bg-greyon-cream ${EDITORIAL_SECTION}`} aria-label="Private preview">
         <div className={EDITORIAL_CONTAINER}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-end">
             <div className="lg:col-span-7">
