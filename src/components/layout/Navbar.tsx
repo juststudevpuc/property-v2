@@ -167,7 +167,6 @@ export default function Navbar() {
     [
       '/news',
       '/projects',
-      '/contact',
       '/offers',
       '/hotels',
       '/media',

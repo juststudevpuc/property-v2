@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import { ArrowUpRight, ArrowUp, MapPin, Mail, Clock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EDITORIAL_CONTAINER, EDITORIAL_SECTION } from '@/lib/layout'
 import { useSiteSettings } from '@/context/SiteSettingsContext'
+import footerTexture from '@/assets/footer-bronze-texture.png'
 
 interface FooterLink {
   label: string
@@ -53,120 +53,15 @@ export default function Footer() {
 
   return (
     <footer className="relative overflow-hidden bg-[#120b08] text-greyon-sand border-t border-[#c4a35a]/25">
-      {/* ── Abstract Dark Brown + Dynamic Neon Color Flow Poster Background ── */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-      >
-        {/* Base deep espresso gradient */}
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,#120b08_0%,#261710_48%,#170e0a_100%)]" />
-
-        {/* Dynamic Flow Orb 1: Neon Amber / Molten Gold */}
-        <motion.div
-          animate={{
-            x: ['-8%', '12%', '-4%'],
-            y: ['-10%', '14%', '-6%'],
-            scale: [1, 1.18, 0.96],
-          }}
-          transition={{
-            duration: 14,
-            repeat: Infinity,
-            repeatType: 'mirror',
-            ease: 'easeInOut',
-          }}
-          className="absolute -top-28 -left-20 w-[440px] h-[440px] rounded-full opacity-45 blur-[110px] mix-blend-screen"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(255,176,59,0.95) 0%, rgba(232,93,4,0.6) 45%, rgba(18,11,8,0) 75%)',
-          }}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <img
+          src={footerTexture}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="size-full scale-125 object-cover"
         />
-
-        {/* Dynamic Flow Orb 2: Neon Copper / Crimson Glow */}
-        <motion.div
-          animate={{
-            x: ['10%', '-14%', '6%'],
-            y: ['12%', '-10%', '8%'],
-            scale: [1.05, 0.92, 1.2],
-          }}
-          transition={{
-            duration: 17,
-            repeat: Infinity,
-            repeatType: 'mirror',
-            ease: 'easeInOut',
-          }}
-          className="absolute -bottom-32 right-[-6%] w-[520px] h-[420px] rounded-full opacity-40 blur-[120px] mix-blend-screen"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(255,77,109,0.85) 0%, rgba(217,119,6,0.55) 48%, rgba(18,11,8,0) 76%)',
-          }}
-        />
-
-        {/* Dynamic Flow Orb 3: Electric Teal / Cyan Accent Ribbon */}
-        <motion.div
-          animate={{
-            x: ['-12%', '16%', '-6%'],
-            y: ['8%', '-14%', '4%'],
-            rotate: [0, 25, -15],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            repeatType: 'mirror',
-            ease: 'easeInOut',
-          }}
-          className="absolute top-1/4 left-1/3 w-[480px] h-[280px] rounded-full opacity-25 blur-[115px] mix-blend-screen"
-          style={{
-            background:
-              'radial-gradient(ellipse, rgba(0,245,212,0.8) 0%, rgba(196,163,90,0.45) 50%, rgba(18,11,8,0) 78%)',
-          }}
-        />
-
-        {/* Poster-Style Abstract Neon Flow Wave Lines */}
-        <svg
-          viewBox="0 0 1440 420"
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full opacity-40 mix-blend-screen"
-        >
-          <defs>
-            <linearGradient id="footer-neon-wave-1" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#ff9f1c" stopOpacity="0" />
-              <stop offset="30%" stopColor="#ffbe0b" stopOpacity="0.9" />
-              <stop offset="65%" stopColor="#ff4d6d" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#00f5d4" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="footer-neon-wave-2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#00f5d4" stopOpacity="0" />
-              <stop offset="40%" stopColor="#c4a35a" stopOpacity="0.8" />
-              <stop offset="75%" stopColor="#fb5607" stopOpacity="0.75" />
-              <stop offset="100%" stopColor="#120b08" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          <path
-            d="M-80,310 C220,160 460,390 780,220 C1040,80 1240,260 1520,140"
-            fill="none"
-            stroke="url(#footer-neon-wave-1)"
-            strokeWidth="2.2"
-          />
-          <path
-            d="M-60,360 C280,220 520,420 860,265 C1120,145 1300,310 1520,210"
-            fill="none"
-            stroke="url(#footer-neon-wave-2)"
-            strokeWidth="1.4"
-            opacity="0.75"
-          />
-        </svg>
-
-        {/* Subtle Architectural Dot Texture & Dark Contrast Scrim */}
-        <div
-          className="absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              'radial-gradient(rgba(250,248,246,0.9) 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0d0705]/85 via-[#120b08]/35 to-[#0d0705]/65" />
+        <div className="absolute inset-0 bg-linear-to-b from-[#120b08]/80 via-[#120b08]/75 to-[#120b08]/95" />
       </div>
 
       {/* ── Main Content Grid (Aligned to Editorial Sightlines) ────── */}
