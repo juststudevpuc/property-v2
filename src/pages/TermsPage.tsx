@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight, Printer } from 'lucide-react'
 import { EDITORIAL_CONTAINER, EDITORIAL_PAGE_OFFSET } from '@/lib/layout'
 
 interface TermsSection {
@@ -126,37 +126,28 @@ export default function TermsPage() {
   }, [])
 
   return (
-    <div className={`bg-greyon-cream font-sans text-stone-900 ${EDITORIAL_PAGE_OFFSET}`}>
-      <header className="relative isolate grid min-h-[clamp(18rem,55svh,37rem)] place-items-center overflow-hidden bg-greyon-dark px-5 py-16 text-center">
+    <div id="terms-document" className={`bg-greyon-cream font-sans text-greyon-ink print:bg-white print:py-0 ${EDITORIAL_PAGE_OFFSET}`}>
+      <header className="relative isolate grid min-h-[clamp(18rem,55svh,37rem)] place-items-center overflow-hidden bg-greyon-dark px-5 py-16 text-center print:min-h-0 print:bg-white print:px-0 print:py-3 print:text-left">
         <img
           src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2000&q=85"
           alt=""
           fetchPriority="high"
-          className="absolute inset-0 -z-20 size-full object-cover"
+          className="absolute inset-0 -z-20 size-full object-cover print:hidden"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-b from-black/40 via-black/65 to-black/50" />
-        <h1 className="text-balance text-[clamp(1.75rem,3.4vw,3.75rem)] font-medium leading-tight tracking-[0.08em] text-white uppercase">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-b from-black/40 via-black/65 to-black/50 print:hidden" />
+        <h1 className="text-balance text-[clamp(1.75rem,3.4vw,3.75rem)] font-medium leading-tight tracking-[0.08em] text-white uppercase print:text-2xl print:text-black">
           Terms &amp; Conditions
         </h1>
       </header>
 
       <div className={EDITORIAL_CONTAINER}>
-        <div className="mx-auto mt-[clamp(32px,4vw,72px)] max-w-[68ch]">
-          <p className="mb-4 text-sm text-stone-600">
-            Last updated <time dateTime="2026-11">November 2026</time>
-          </p>
-          <details className="group border-y border-stone-300 text-sm">
-            <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between px-1 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#76531f] [&::-webkit-details-marker]:hidden">
-              On this page
-              <ChevronDown
-                aria-hidden="true"
-                size={18}
-                className="text-[#76531f] group-open:rotate-180"
-              />
-            </summary>
-
-            <nav aria-label="Terms sections">
-              <ul className="px-1 pb-3">
+        <div className="mt-[clamp(32px,4vw,72px)] grid items-start gap-6 lg:grid-cols-[minmax(15rem,1fr)_minmax(0,2fr)] lg:gap-10 xl:gap-12 print:mt-2 print:block">
+          <aside className="border border-greyon-stone bg-stone-100/60 p-4 sm:p-6 print:hidden">
+            <nav aria-labelledby="terms-index">
+              <h2 id="terms-index" className="mb-3 text-xs font-semibold tracking-[0.16em] text-greyon-muted uppercase">
+                Document index
+              </h2>
+              <ul className="border-l border-greyon-stone">
                 {SECTIONS.map(({ id, title }) => (
                   <li key={id}>
                     <Link
@@ -167,11 +158,9 @@ export default function TermsPage() {
                         if (event.defaultPrevented || event.metaKey || event.ctrlKey ||
                             event.shiftKey || event.altKey) return
 
-                        const menu = event.currentTarget.closest('details')
                         document.getElementById(id)?.focus({ preventScroll: true })
-                        if (menu) menu.open = false
                       }}
-                      className="inline-flex min-h-11 items-center text-[#76531f] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#76531f] aria-[current=location]:underline"
+                      className="-ml-px flex min-h-11 items-center border-l-2 border-transparent px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-200/60 hover:text-greyon-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-greyon-gold-deep aria-[current=location]:border-greyon-gold-deep aria-[current=location]:bg-stone-200/60 aria-[current=location]:font-semibold aria-[current=location]:text-greyon-ink"
                     >
                       {title}
                     </Link>
@@ -179,44 +168,55 @@ export default function TermsPage() {
                 ))}
               </ul>
             </nav>
-          </details>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="mt-5 flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 border border-greyon-stone bg-greyon-cream px-3 py-2 text-left text-sm font-medium text-greyon-ink hover:border-greyon-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-greyon-gold-deep"
+            >
+              Print / save as PDF
+              <Printer aria-hidden="true" size={16} className="shrink-0 text-greyon-muted" />
+            </button>
+          </aside>
 
-          <div className="divide-y divide-stone-200">
+          <div className="min-w-0 divide-y divide-greyon-stone">
+            <p className="pb-4 text-sm text-greyon-muted">
+              Last updated <time dateTime="2026-11">November 2026</time>
+            </p>
             {SECTIONS.map(({ id, title, paragraphs, bullets }) => (
               <article
                 key={id}
                 id={id}
                 tabIndex={-1}
                 aria-labelledby={`${id}-title`}
-                className="scroll-mt-[clamp(88px,8vw,128px)] py-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#76531f] sm:py-8"
+                className="scroll-mt-[clamp(88px,8vw,128px)] py-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-greyon-gold-deep sm:py-8"
               >
                 <h2
                   id={`${id}-title`}
-                  className="mb-3 text-xl font-semibold leading-snug tracking-tight sm:text-2xl"
+                  className="mb-3 text-xl font-semibold leading-snug tracking-tight text-greyon-ink sm:text-2xl"
                 >
                   {title}
                 </h2>
 
-                <div className="space-y-3 text-base leading-relaxed text-stone-700">
+                <div className="space-y-3 text-base leading-relaxed text-stone-700 print:max-w-[65ch]">
                   {paragraphs.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
                   ))}
                   {bullets && (
-                    <ul className="list-disc space-y-1.5 pl-5 marker:text-[#76531f]">
+                    <ul className="list-disc space-y-2 border border-greyon-stone bg-stone-100/60 py-4 pr-4 pl-8 marker:text-greyon-gold-deep">
                       {bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
                     </ul>
                   )}
                 </div>
 
                 {id === 'contact-us' && (
-                  <div className="mt-5 border-l border-stone-300 pl-4 text-sm">
+                  <div className="mt-5 border-l border-greyon-stone pl-4 text-sm text-greyon-ink">
                     <dl className="space-y-2">
                       <div>
                         <dt className="font-semibold">Legal inquiries</dt>
                         <dd>
                           <a
                             href="mailto:legal@greyon.com"
-                            className="inline-flex min-h-11 items-center break-all text-[#76531f] underline underline-offset-4"
+                            className="inline-flex min-h-11 items-center break-all text-greyon-gold-deep underline underline-offset-4"
                           >
                             legal@greyon.com
                           </a>
@@ -227,7 +227,7 @@ export default function TermsPage() {
                         <dd>
                           <a
                             href="mailto:privacy@greyon.com"
-                            className="inline-flex min-h-11 items-center break-all text-[#76531f] underline underline-offset-4"
+                            className="inline-flex min-h-11 items-center break-all text-greyon-gold-deep underline underline-offset-4"
                           >
                             privacy@greyon.com
                           </a>
@@ -237,7 +237,7 @@ export default function TermsPage() {
 
                     <Link
                       to="/contact?subject=legal-inquiry"
-                      className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-[#76531f] underline underline-offset-4"
+                      className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-greyon-gold-deep underline underline-offset-4"
                     >
                       Visit our contact page
                       <ArrowRight aria-hidden="true" size={16} />

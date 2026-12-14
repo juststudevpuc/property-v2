@@ -12,7 +12,7 @@ export default function RootLayout() {
   }, [pathname])
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#faf8f6] text-stone-900">
+    <div className="min-h-screen flex flex-col bg-[#faf8f6] text-stone-900 print:[&:has(#terms-document)>:not(main)]:hidden">
       <Navbar />
       <main className="flex-1">
         <Outlet />
