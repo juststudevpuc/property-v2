@@ -1139,7 +1139,7 @@ export default function ServiceManagerPage() {
                 size="sm"
                 onClick={handleDeleteConfirm}
                 disabled={deleting}
-                className="rounded-none text-xs bg-red-600 hover:bg-red-700"
+                className="rounded-none text-xs text-white bg-red-600 hover:bg-red-700"
               >
                 {deleting ? 'Deleting...' : 'Delete Permanently'}
               </Button>

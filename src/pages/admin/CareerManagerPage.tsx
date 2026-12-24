@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { AlertDialog } from '@base-ui/react/alert-dialog'
 import {
   Briefcase,
   Users,
@@ -155,6 +156,9 @@ export default function CareerManagerPage() {
   const [savingJob, setSavingJob] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [togglingJobId, setTogglingJobId] = useState<number | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<JobOpening | null>(null)
+  const [deletingJob, setDeletingJob] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   // Application Detail Modal state
   const [selectedApp, setSelectedApp] = useState<AdminJobApplication | null>(null)
@@ -323,23 +327,23 @@ export default function CareerManagerPage() {
     }
   }
 
-  const handleDeleteJob = async (job: JobOpening) => {
-    const confirmed = window.confirm(
-      `Delete "${job.title}"? Any applications linked to this opening will also be removed.`
-    )
-    if (!confirmed) return
+  const handleDeleteJob = async () => {
+    if (!deleteTarget || deletingJob) return
 
+    const job = deleteTarget
+    setDeletingJob(true)
+    setDeleteError(null)
     try {
       await deleteAdminJob(job.id)
       setJobs((prev) => prev.filter((j) => j.id !== job.id))
       setApplications((prev) => prev.filter((a) => a.job_opening_id !== job.id))
-      if (viewingJob?.id === job.id) setViewingJob(null)
+      setViewingJob((prev) => (prev?.id === job.id ? null : prev))
+      setDeleteTarget(null)
       setNotice({ type: 'success', message: `Deleted "${job.title}".` })
     } catch (err) {
-      setNotice({
-        type: 'error',
-        message: err instanceof Error ? err.message : 'Failed to delete job opening.',
-      })
+      setDeleteError(err instanceof Error ? err.message : 'Failed to delete job opening.')
+    } finally {
+      setDeletingJob(false)
     }
   }
 
@@ -716,8 +720,12 @@ export default function CareerManagerPage() {
                               type="button"
                               variant="outline"
                               size="sm"
-                              onClick={() => handleDeleteJob(job)}
+                              onClick={() => {
+                                setDeleteError(null)
+                                setDeleteTarget(job)
+                              }}
                               className="h-8 px-2.5 rounded-none border-stone-200 text-red-600 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                              aria-label={`Delete opening ${job.title}`}
                               title="Delete opening"
                             >
                               <Trash2 size={13} />
@@ -1395,6 +1403,58 @@ export default function CareerManagerPage() {
           </div>
         </div>
       )}
+
+      {/* ── Delete Confirmation Dialog ───────────────────────── */}
+      <AlertDialog.Root
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !deletingJob) setDeleteTarget(null)
+        }}
+      >
+        <AlertDialog.Portal>
+          <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs" />
+          <AlertDialog.Viewport className="fixed inset-0 z-50 flex overflow-y-auto p-4">
+            <AlertDialog.Popup className="m-auto w-full max-w-md space-y-4 border border-stone-200 bg-white p-6 shadow-xl">
+              <div className="border-b border-stone-100 pb-3">
+                <span className="mb-1 block font-mono text-xs font-semibold uppercase tracking-widest text-red-600">
+                  Permanent Removal
+                </span>
+                <AlertDialog.Title className="font-sans text-lg font-light tracking-tight text-stone-900">
+                  Delete Job Opening?
+                </AlertDialog.Title>
+              </div>
+
+              <AlertDialog.Description className="break-words text-xs leading-relaxed text-stone-600">
+                Delete <strong className="font-semibold text-stone-900">"{deleteTarget?.title}"</strong>?
+                Any applications linked to this opening will also be removed. This action is permanent.
+              </AlertDialog.Description>
+
+              {deleteError && (
+                <p role="alert" className="text-xs text-red-700">{deleteError}</p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-stone-100 pt-3">
+                <AlertDialog.Close
+                  render={<Button variant="outline" size="sm" className="rounded-none border-stone-200 text-xs" />}
+                  disabled={deletingJob}
+                >
+                  Cancel
+                </AlertDialog.Close>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={handleDeleteJob}
+                  disabled={deletingJob}
+                  className="rounded-none bg-red-600 text-xs text-white hover:bg-red-700"
+                >
+                  {deletingJob ? 'Deleting…' : 'Delete Permanently'}
+                </Button>
+              </div>
+            </AlertDialog.Popup>
+          </AlertDialog.Viewport>
+        </AlertDialog.Portal>
+      </AlertDialog.Root>
     </div>
   )
 }

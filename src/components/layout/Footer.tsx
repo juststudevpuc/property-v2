@@ -43,7 +43,7 @@ export default function Footer() {
       links.push({ label: 'Guest Feedback', href: '/feedback' })
     }
     links.push({ label: 'Contact', href: '/contact' })
-    links.push({ label: 'Terms & Privacy', href: '/terms' })
+    links.push({ label: 'Terms & Condition', href: '/terms' })
     return links
   }, [isCareersEnabled, isFeedbackEnabled])
 
