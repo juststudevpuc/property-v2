@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Loader2 } from 'lucide-react'
+import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import { adminLogin, getAdminToken } from '@/lib/api'
 
 export default function AdminLoginPage() {
@@ -8,6 +8,7 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState(import.meta.env.DEV ? 'admin@gmail.com' : '')
   const [password, setPassword] = useState(import.meta.env.DEV ? 'admin123' : '')
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
@@ -72,17 +73,33 @@ export default function AdminLoginPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[11px] uppercase tracking-wider font-display text-stone-600 font-medium">
+            <label
+              htmlFor="admin-password"
+              className="block text-[11px] uppercase tracking-wider font-display text-stone-600 font-medium"
+            >
               Password
             </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full h-11 px-3.5 bg-transparent border border-stone-300 text-xs text-greyon-ink rounded-none focus:outline-none focus:border-[#18392f] transition-colors"
-              placeholder="••••••••"
-            />
+            <div className="relative">
+              <input
+                id="admin-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-11 w-full rounded-none border border-stone-300 bg-transparent pr-12 pl-3.5 text-xs text-greyon-ink transition-colors focus:border-[#18392f] focus:outline-none"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-controls="admin-password"
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center text-stone-600 hover:text-[#18392f] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#18392f]"
+              >
+                {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
 
           <button
